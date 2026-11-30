@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1109,6 +1109,58 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.index ["status"], name: "index_fio_items_on_status"
   end
 
+  create_table "folego_debt_details", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "recurring_transaction_id", null: false
+    t.decimal "monthly_interest_rate", precision: 7, scale: 4
+    t.decimal "outstanding_balance", precision: 19, scale: 4
+    t.string "lender"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recurring_transaction_id"], name: "index_folego_debt_details_on_recurring_transaction_id", unique: true
+  end
+
+  create_table "folego_planned_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.uuid "category_id"
+    t.string "name", null: false
+    t.date "month", null: false
+    t.decimal "amount", precision: 19, scale: 4, null: false
+    t.string "kind", default: "expense", null: false
+    t.string "source", default: "manual", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_folego_planned_entries_on_category_id"
+    t.index ["family_id", "month"], name: "index_folego_planned_entries_on_family_id_and_month"
+    t.index ["family_id"], name: "index_folego_planned_entries_on_family_id"
+  end
+
+  create_table "folego_spending_envelopes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.uuid "category_id"
+    t.string "name", null: false
+    t.decimal "monthly_amount", precision: 19, scale: 4, null: false
+    t.date "starts_on", null: false
+    t.date "ends_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_folego_spending_envelopes_on_category_id"
+    t.index ["family_id"], name: "index_folego_spending_envelopes_on_family_id"
+  end
+
+  create_table "folego_spreadsheet_imports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.uuid "user_id"
+    t.string "status", default: "uploaded", null: false
+    t.string "filename"
+    t.jsonb "grid", default: [], null: false
+    t.jsonb "proposal", default: {}, null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id"], name: "index_folego_spreadsheet_imports_on_family_id"
+    t.index ["user_id"], name: "index_folego_spreadsheet_imports_on_user_id"
+  end
+
   create_table "goal_accounts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "account_id", null: false
     t.decimal "allocated_amount", precision: 19, scale: 4
@@ -2034,7 +2086,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.index ["subscription_type", "subscription_id"], name: "index_push_deliveries_on_subscription"
     t.check_constraint "insight_id IS NULL AND insight_version IS NULL OR insight_id IS NOT NULL AND insight_version IS NOT NULL AND insight_version > 0", name: "chk_push_deliveries_insight_version"
     t.check_constraint "provider_attempts >= 0", name: "chk_push_deliveries_provider_attempts"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'accepted'::character varying, 'skipped'::character varying, 'rejected'::character varying, 'failed'::character varying, 'enqueue_failed'::character varying]::text[])", name: "chk_push_deliveries_status"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'accepted'::character varying::text, 'skipped'::character varying::text, 'rejected'::character varying::text, 'failed'::character varying::text, 'enqueue_failed'::character varying::text])", name: "chk_push_deliveries_status"
   end
 
   create_table "push_subscriptions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3248,6 +3300,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
   add_foreign_key "financekit_transactions", "financekit_accounts", on_delete: :nullify
   add_foreign_key "fio_accounts", "fio_items"
   add_foreign_key "fio_items", "families"
+  add_foreign_key "folego_debt_details", "recurring_transactions", on_delete: :cascade
+  add_foreign_key "folego_planned_entries", "categories", on_delete: :nullify
+  add_foreign_key "folego_planned_entries", "families"
+  add_foreign_key "folego_spending_envelopes", "categories", on_delete: :nullify
+  add_foreign_key "folego_spending_envelopes", "families"
+  add_foreign_key "folego_spreadsheet_imports", "families"
+  add_foreign_key "folego_spreadsheet_imports", "users", on_delete: :nullify
   add_foreign_key "goal_accounts", "accounts", on_delete: :restrict
   add_foreign_key "goal_accounts", "goals", on_delete: :cascade
   add_foreign_key "goal_pledges", "accounts", on_delete: :restrict

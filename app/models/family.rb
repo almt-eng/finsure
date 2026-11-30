@@ -18,6 +18,7 @@ class Family < ApplicationRecord
   include SharesightConnectable
   include AiPromptable
   include AiSettings
+  include FolegoPlannable
 
   DATE_FORMATS = [
     [ "MM-DD-YYYY", "%m-%d-%Y" ],
