@@ -38,7 +38,7 @@ class Folego::Adjustment < ApplicationRecord
 
   # Builds an unsaved adjustment with its impact computed from the target.
   def self.build_for(family:, kind:, target:, source:, title:, rationale: nil, new_amount: nil, to_month: nil)
-    adjustment = family.folego_adjustments.new(kind: kind, target: target, source: source, title: title, rationale: rationale)
+    adjustment = new(family: family, kind: kind, target: target, source: source, title: title, rationale: rationale)
     adjustment.params = { "new_amount" => new_amount&.to_d&.round(2)&.to_s, "to_month" => to_month&.iso8601 }.compact
     adjustment.monthly_impact = adjustment.computed_impact
     adjustment
