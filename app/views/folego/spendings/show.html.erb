@@ -1,0 +1,73 @@
+<% palette = %w[#B4442A #F0997B #085041 #9FBFB3 #1D9E75 #5B6A65 #C9A227] %>
+<% groups = @month.expense_groups.sort_by { |g| -g.total } %>
+
+<div class="space-y-6 pb-10 max-w-3xl">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-sm text-secondary"><%= folego_month_label(@month.month, long: true) %> · <%= folego_money(@month.expenses) %> previstos para sair</p>
+      <h1 class="text-2xl font-semibold text-primary tracking-tight">Para onde vai o seu dinheiro</h1>
+    </div>
+    <%= render DS::Link.new(text: "Mês a mês", variant: "secondary", icon: "table", href: folego_forecast_path) %>
+  </header>
+
+  <% if groups.empty? %>
+    <%= render DS::Card.new do %>
+      <div class="flex flex-col items-center text-center gap-3 py-10">
+        <p class="text-sm text-secondary max-w-sm">Ainda não há nada no seu plano. Importe a sua planilha para ver para onde o dinheiro vai.</p>
+        <%= render DS::Link.new(text: "Importar planilha", variant: "primary", icon: "upload", href: new_folego_spreadsheet_import_path) %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="flex h-3.5 rounded-full overflow-hidden" role="img" aria-label="Divisão das saídas do mês por grupo">
+      <% groups.each_with_index do |g, i| %>
+        <div style="width: <%= (g.total / @month.expenses * 100).round(1) %>%; background: <%= palette[i % palette.size] %>"></div>
+      <% end %>
+    </div>
+
+    <%= render DS::Card.new do %>
+      <ul class="divide-y divide-secondary">
+        <% groups.each_with_index do |g, i| %>
+          <li>
+            <details>
+              <summary class="flex items-center gap-3 py-3 cursor-pointer list-none">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: <%= palette[i % palette.size] %>"></span>
+                <span class="flex-1 min-w-0">
+                  <span class="block text-sm font-medium text-primary"><%= g.name %></span>
+                  <span class="block text-xs text-secondary truncate"><%= g.lines.first(3).map(&:name).join(", ") %><%= " e mais #{g.lines.size - 3}" if g.lines.size > 3 %></span>
+                </span>
+                <span class="text-right tabular-nums">
+                  <span class="block text-sm font-semibold text-primary"><%= folego_money(g.total) %></span>
+                  <span class="block text-xs text-secondary"><%= (g.total / @month.expenses * 100).round %>%</span>
+                </span>
+              </summary>
+              <ul class="pb-3 pl-5 space-y-1">
+                <% g.lines.each do |line| %>
+                  <li class="flex justify-between text-sm text-secondary"><span><%= line.name %></span><span class="tabular-nums"><%= folego_money(line.amount) %></span></li>
+                <% end %>
+              </ul>
+            </details>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if @insights.any? %>
+      <%= render DS::Card.new do %>
+        <p class="text-xs font-semibold uppercase tracking-wider text-secondary mb-3">Por que está indo assim</p>
+        <ol class="space-y-4">
+          <% @insights.each_with_index do |insight, i| %>
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-[#FBEAE4] text-[#8A3320] text-xs font-bold flex items-center justify-center shrink-0"><%= i + 1 %></span>
+              <div>
+                <p class="text-sm font-semibold text-primary"><%= insight.title %></p>
+                <p class="text-sm text-secondary mt-0.5"><%= insight.body %></p>
+              </div>
+            </li>
+          <% end %>
+        </ol>
+      <% end %>
+    <% end %>
+
+    <p class="text-xs text-secondary">Estes são os valores planejados. Quando você importar extratos, o gasto real do mês aparece ao lado.</p>
+  <% end %>
+</div>

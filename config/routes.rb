@@ -512,6 +512,16 @@ Rails.application.routes.draw do
   # Hub page fronting budgets + goals under a single "Plan" nav entry.
   resource :plan, only: :show
 
+  # Fôlego planner (fork-only): month-by-month forecast, where the money goes,
+  # and the AI-assisted spreadsheet import.
+  scope "plan", module: "folego", as: "folego" do
+    resource :forecast, only: :show, path: "mes-a-mes"
+    resource :spending, only: :show, path: "para-onde-vai"
+    resources :spreadsheet_imports, only: %i[new create show], path: "importar" do
+      post :apply, on: :member
+    end
+  end
+
   # Family-wide investment hub, built on the Reports section framework.
   resource :portfolio, only: :show do
     patch :update_preferences

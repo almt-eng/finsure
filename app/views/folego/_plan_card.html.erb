@@ -1,0 +1,24 @@
+<%# Fôlego: month-by-month summary on the Plan hub. %>
+<% forecast = Folego::Forecast.new(Current.family) %>
+<%= render DS::Card.new do %>
+  <div class="flex flex-wrap items-center gap-2 mb-4">
+    <span class="w-7 h-7 rounded-lg bg-[#E1F5EE] text-[#085041] flex items-center justify-center shrink-0"><%= icon("calendar-range", size: "sm", color: "current") %></span>
+    <h2 class="text-sm font-medium text-primary">Mês a mês</h2>
+    <div class="ml-auto"><%= render DS::Link.new(text: "Abrir", variant: "secondary", size: "sm", href: folego_forecast_path) %></div>
+  </div>
+  <% if forecast.empty? %>
+    <p class="text-sm text-secondary mb-4">Importe a planilha que você já usa e veja, mês a mês, se fecha no azul.</p>
+    <%= render DS::Link.new(text: "Importar planilha", variant: "primary", size: "sm", icon: "upload", href: new_folego_spreadsheet_import_path) %>
+  <% else %>
+    <% current = forecast.current %>
+    <p class="text-2xl font-semibold tabular-nums <%= folego_net_class(current.net) %>"><%= folego_money(current.net, sign: true) %></p>
+    <p class="text-sm text-secondary mt-1">
+      <%= current.positive? ? "#{folego_month_label(current.month, long: true)} fecha no azul." : "Faltam #{folego_money(forecast.gap)} para fechar #{folego_month_label(current.month, long: true).downcase}." %>
+      <% if (turn = forecast.first_positive_month) && !current.positive? %>Vira positivo em <%= folego_month_label(turn) %>.<% end %>
+    </p>
+    <div class="flex gap-3 mt-4 text-sm">
+      <%= link_to "Para onde vai", folego_spending_path, class: "text-link hover:underline" %>
+      <%= link_to "Importar de novo", new_folego_spreadsheet_import_path, class: "text-link hover:underline" %>
+    </div>
+  <% end %>
+<% end %>

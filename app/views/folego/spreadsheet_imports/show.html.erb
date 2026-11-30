@@ -1,0 +1,115 @@
+<% kind_labels = { "income" => "Entrada", "bill" => "Conta fixa", "installment" => "Parcela de dívida", "envelope" => "Gasto variável", "one_off" => "Avulso", "ignore" => "Ignorar" } %>
+<% chip = { "income" => "bg-[#E1F5EE] text-[#0B3D33]", "bill" => "bg-surface-inset text-primary", "installment" => "bg-[#FBEAE4] text-[#8A3320]", "envelope" => "bg-[#FAEEDA] text-[#633806]", "one_off" => "bg-surface-inset text-secondary", "ignore" => "bg-surface-inset text-subdued" } %>
+
+<div class="space-y-6 pb-10 max-w-3xl">
+  <% if @import.uploaded? || @import.processing? %>
+    <div data-controller="folego-poll" data-folego-poll-interval-value="3000">
+      <%= render DS::Card.new do %>
+        <div class="flex flex-col items-center text-center gap-3 py-12">
+          <span class="w-12 h-12 rounded-full bg-[#E1F5EE] text-[#085041] flex items-center justify-center animate-pulse"><%= icon("sparkles", size: "md", color: "current") %></span>
+          <h1 class="text-lg font-semibold text-primary">Lendo <%= @import.filename %></h1>
+          <p class="text-sm text-secondary max-w-sm">A IA está separando entradas, contas, parcelas e gastos. Costuma levar menos de um minuto; esta página atualiza sozinha.</p>
+        </div>
+      <% end %>
+    </div>
+
+  <% elsif @import.failed? %>
+    <%= render DS::Card.new do %>
+      <div class="flex flex-col items-center text-center gap-3 py-10">
+        <h1 class="text-lg font-semibold text-primary">Não consegui ler a planilha</h1>
+        <p class="text-sm text-secondary max-w-sm"><%= @import.error %></p>
+        <%= render DS::Link.new(text: "Tentar de novo", variant: "primary", icon: "upload", href: new_folego_spreadsheet_import_path) %>
+      </div>
+    <% end %>
+
+  <% elsif @import.applied? %>
+    <%= render DS::Card.new do %>
+      <div class="flex flex-col items-center text-center gap-3 py-10">
+        <h1 class="text-lg font-semibold text-primary">Esta planilha já virou o seu plano</h1>
+        <%= render DS::Link.new(text: "Ver mês a mês", variant: "primary", icon: "table", href: folego_forecast_path) %>
+      </div>
+    <% end %>
+
+  <% else %>
+    <% items = @import.items.sort_by { |i| [ i["question"].present? ? 0 : 1, i["kind"] == "ignore" ? 1 : 0, i["row"].to_i ] } %>
+    <% kept = items.count { |i| i["kind"] != "ignore" } %>
+    <header>
+      <p class="text-sm text-secondary"><%= @import.filename %> · <%= @import.grid.size %> linhas lidas</p>
+      <h1 class="text-2xl font-semibold text-primary tracking-tight">
+        Achei <%= kept %> itens.<% if @import.questions.any? %> Só preciso de você em <%= @import.questions.size %>.<% end %>
+      </h1>
+      <p class="text-sm text-secondary mt-1">Confira, ajuste o que precisar e salve. Itens desmarcados não entram no plano.</p>
+    </header>
+
+    <%= form_with url: apply_folego_spreadsheet_import_path(@import), method: :post, class: "space-y-4", data: { turbo: false } do %>
+      <% if @accounts.present? %>
+        <%= render DS::Card.new do %>
+          <label class="flex flex-col gap-1 text-sm">
+            <span class="font-medium text-primary">Conta de onde as contas saem (opcional)</span>
+            <span class="text-xs text-secondary">Ajuda o app a marcar as contas como pagas quando o extrato chegar.</span>
+            <%= select_tag :account_id, options_from_collection_for_select(@accounts, :id, :name), include_blank: "Nenhuma por enquanto", class: "form-field__input border border-secondary rounded-lg px-3 py-2 bg-container" %>
+          </label>
+        <% end %>
+      <% end %>
+
+      <ul class="space-y-3">
+        <% items.each do |item| %>
+          <% id = item["id"] %>
+          <li>
+            <%= render DS::Card.new do %>
+              <% if item["question"].present? %>
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#B4442A] mb-1">Pergunta</p>
+                <p class="text-sm font-semibold text-primary mb-3"><%= item["question"] %></p>
+              <% end %>
+              <div class="flex items-start gap-3">
+                <%= hidden_field_tag "items[#{id}][include]", "0", id: nil %>
+                <%= check_box_tag "items[#{id}][include]", "1", item["include"], class: "mt-1.5 w-5 h-5 accent-[#085041]", aria: { label: "Incluir #{item['name']}" } %>
+                <div class="flex-1 min-w-0 grid gap-2 sm:grid-cols-6">
+                  <label class="sm:col-span-3 flex flex-col gap-1 text-xs text-secondary">Nome
+                    <%= text_field_tag "items[#{id}][name]", item["name"], autocomplete: "off", class: "border border-secondary rounded-lg px-3 py-2 text-sm text-primary bg-container" %>
+                  </label>
+                  <label class="sm:col-span-3 flex flex-col gap-1 text-xs text-secondary">Tipo
+                    <%= select_tag "items[#{id}][kind]", options_for_select(kind_labels.invert, item["kind"]), class: "border border-secondary rounded-lg px-3 py-2 text-sm text-primary bg-container" %>
+                  </label>
+                  <% unless item["kind"] == "one_off" %>
+                    <label class="sm:col-span-2 flex flex-col gap-1 text-xs text-secondary">Valor por mês
+                      <%= text_field_tag "items[#{id}][amount]", item["amount"], autocomplete: "off", inputmode: "decimal", class: "border border-secondary rounded-lg px-3 py-2 text-sm text-primary bg-container tabular-nums" %>
+                    </label>
+                    <label class="sm:col-span-2 flex flex-col gap-1 text-xs text-secondary">Começa (aaaa-mm)
+                      <%= text_field_tag "items[#{id}][first_month]", item["first_month"], autocomplete: "off", placeholder: "2026-11", class: "border border-secondary rounded-lg px-3 py-2 text-sm text-primary bg-container" %>
+                    </label>
+                    <% if item["kind"] == "installment" %>
+                      <label class="sm:col-span-2 flex flex-col gap-1 text-xs text-secondary">Total de parcelas
+                        <%= number_field_tag "items[#{id}][installments_total]", item["installments_total"], autocomplete: "off", min: 1, class: "border border-secondary rounded-lg px-3 py-2 text-sm text-primary bg-container" %>
+                      </label>
+                    <% else %>
+                      <label class="sm:col-span-2 flex flex-col gap-1 text-xs text-secondary">Termina (aaaa-mm)
+                        <%= text_field_tag "items[#{id}][last_month]", item["last_month"], autocomplete: "off", placeholder: "em aberto", class: "border border-secondary rounded-lg px-3 py-2 text-sm text-primary bg-container" %>
+                      </label>
+                    <% end %>
+                  <% else %>
+                    <p class="sm:col-span-6 text-sm text-secondary">
+                      <%= Array(item["months"]).map { |m| "#{m['month']}: #{folego_money(m['amount'])}" }.join(" · ").presence || "Sem meses" %>
+                      <%= item["is_income"] ? "(entrada)" : "(saída)" %>
+                    </p>
+                  <% end %>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-3 pl-8">
+                <span class="text-xs font-semibold px-2 py-1 rounded-md <%= chip[item["kind"]] %>"><%= kind_labels[item["kind"]] %></span>
+                <% if item["group"].present? %><span class="text-xs px-2 py-1 rounded-md bg-surface-inset text-secondary"><%= item["group"] %></span><% end %>
+                <% if item["monthly_interest_rate"].present? %><span class="text-xs px-2 py-1 rounded-md bg-[#FBEAE4] text-[#8A3320]"><%= item["monthly_interest_rate"] %>% ao mês</span><% end %>
+                <% if item["confidence"].to_f < 0.6 && item["kind"] != "ignore" %><span class="text-xs px-2 py-1 rounded-md bg-[#FAEEDA] text-[#633806]">confira</span><% end %>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+
+      <div class="sticky bottom-0 bg-surface/95 backdrop-blur py-3">
+        <%= render DS::Button.new(text: "Salvar e ver meu plano", icon: "check", full_width: true, type: "submit") %>
+        <p class="text-xs text-center text-secondary mt-2">Nada é salvo antes deste botão.</p>
+      </div>
+    <% end %>
+  <% end %>
+</div>

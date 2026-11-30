@@ -1,0 +1,138 @@
+<% months = @forecast.months %>
+<% current = @forecast.current %>
+<% max_abs = months.map { |m| m.net.abs }.max.to_d %>
+
+<div class="space-y-6 pb-10">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-sm text-secondary">Plano</p>
+      <h1 class="text-2xl font-semibold text-primary tracking-tight">Mês a mês</h1>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <%= render DS::Link.new(text: "Para onde vai", variant: "secondary", icon: "pie-chart", href: folego_spending_path) %>
+      <%= render DS::Link.new(text: "Importar planilha", variant: "primary", icon: "upload", href: new_folego_spreadsheet_import_path) %>
+    </div>
+  </header>
+
+  <% if @forecast.empty? %>
+    <%= render DS::Card.new do %>
+      <div class="flex flex-col items-center text-center gap-3 py-10">
+        <span class="w-12 h-12 rounded-full bg-surface-inset text-secondary flex items-center justify-center"><%= icon("table", size: "md") %></span>
+        <h2 class="text-lg font-semibold text-primary">Comece pela sua planilha</h2>
+        <p class="text-sm text-secondary max-w-sm">Envie a planilha que você já usa. A IA separa entradas, contas, dívidas e gastos do dia a dia, e você confere tudo antes de salvar.</p>
+        <%= render DS::Link.new(text: "Importar planilha", variant: "primary", icon: "upload", href: new_folego_spreadsheet_import_path) %>
+      </div>
+    <% end %>
+  <% else %>
+    <section class="rounded-2xl bg-[#0B3D33] text-[#F5F6F3] p-5 sm:p-7 grid gap-6 lg:grid-cols-2">
+      <div class="space-y-2">
+        <p class="text-sm text-[#9FE1CB]"><%= folego_month_label(current.month, long: true) %></p>
+        <% if current.positive? %>
+          <p class="text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">Este mês fecha no azul com <span class="text-[#9FE1CB]"><%= folego_money(current.net) %></span>.</p>
+        <% else %>
+          <p class="text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">Faltam <span class="text-[#F0997B]"><%= folego_money(@forecast.gap) %></span> para fechar este mês.</p>
+        <% end %>
+        <p class="text-sm sm:text-base text-[#E1F5EE] leading-relaxed">
+          <% if (turn = @forecast.first_positive_month) && !current.positive? %>
+            <% ending = months.find { |m| m.month == turn.prev_month }&.ending_names || [] %>
+            Em <%= folego_month_label(turn, long: true).downcase %> o resultado vira positivo<%= ending.any? ? ", quando #{ending.to_sentence} termina" : "" %>.
+          <% elsif current.positive? %>
+            Mantendo o plano, o acumulado em 12 meses fica em <%= folego_money(months.last.cumulative, sign: true) %>.
+          <% else %>
+            Nos próximos 12 meses nenhum mês fecha no azul sem ajustes. O acumulado chega a <%= folego_money(months.last.cumulative, sign: true) %>.
+          <% end %>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs text-[#9FE1CB] mb-2">Resultado de cada mês</p>
+        <div class="flex items-stretch gap-1 h-36" role="img" aria-label="Resultado mensal dos próximos 12 meses">
+          <% months.each do |m| %>
+            <div class="flex-1 flex flex-col">
+              <div class="h-1/2 flex items-end"><div class="w-full rounded-t bg-[#9FE1CB]" style="height: <%= m.net.positive? ? folego_bar_height(m.net, max_abs) : 0 %>px"></div></div>
+              <div class="h-1/2 flex items-start border-t border-[#E1F5EE]/40"><div class="w-full rounded-b bg-[#F0997B]" style="height: <%= m.net.negative? ? folego_bar_height(m.net, max_abs) : 0 %>px"></div></div>
+            </div>
+          <% end %>
+        </div>
+        <div class="flex gap-1 mt-1 text-[10px] text-[#9FE1CB]">
+          <% months.each do |m| %><span class="flex-1 text-center"><%= I18n.l(m.month, format: "%b") %></span><% end %>
+        </div>
+      </div>
+    </section>
+
+    <%# Phone: one month at a time. %>
+    <section class="lg:hidden" data-controller="folego-month-switcher">
+      <div class="flex items-center justify-between mb-3">
+        <button type="button" class="w-11 h-11 rounded-full border border-secondary bg-container flex items-center justify-center" data-action="folego-month-switcher#prev" aria-label="Mês anterior"><%= icon("chevron-left", size: "sm") %></button>
+        <p class="text-lg font-semibold text-primary" data-folego-month-switcher-target="label"><%= folego_month_label(current.month, long: true) %></p>
+        <button type="button" class="w-11 h-11 rounded-full border border-secondary bg-container flex items-center justify-center" data-action="folego-month-switcher#next" aria-label="Próximo mês"><%= icon("chevron-right", size: "sm") %></button>
+      </div>
+      <% months.each_with_index do |m, index| %>
+        <div data-folego-month-switcher-target="month" data-label="<%= folego_month_label(m.month, long: true) %>" class="<%= "hidden" unless index.zero? %>">
+          <%= render DS::Card.new do %>
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-sm text-secondary">Resultado previsto</span>
+              <span class="text-2xl font-semibold tabular-nums <%= folego_net_class(m.net) %>"><%= folego_money(m.net, sign: true) %></span>
+            </div>
+            <% m.groups.each do |group| %>
+              <details class="border-t border-secondary py-3">
+                <summary class="flex items-center justify-between cursor-pointer list-none">
+                  <span class="text-sm font-medium text-primary"><%= group.name %></span>
+                  <span class="text-sm tabular-nums <%= group.key == "income" ? "text-[#1D7A5C]" : "text-primary" %>"><%= group.key == "income" ? "" : "−" %><%= folego_money(group.total) %></span>
+                </summary>
+                <ul class="mt-2 space-y-1">
+                  <% group.lines.each do |line| %>
+                    <li class="flex justify-between text-sm text-secondary">
+                      <span><%= line.name %><%= " · última" if line.ending %></span><span class="tabular-nums"><%= folego_money(line.amount) %></span>
+                    </li>
+                  <% end %>
+                </ul>
+              </details>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+
+    <%# Desktop: the spreadsheet view. %>
+    <section class="hidden lg:block">
+      <%= render DS::Card.new do %>
+        <div class="overflow-x-auto -mx-1">
+          <table class="w-full text-sm tabular-nums">
+            <thead>
+              <tr class="text-xs text-secondary">
+                <th class="text-left font-medium py-2 px-2 sticky left-0 bg-container">Grupo</th>
+                <% months.each do |m| %><th class="text-right font-medium py-2 px-2 whitespace-nowrap"><%= folego_month_label(m.month) %></th><% end %>
+              </tr>
+            </thead>
+            <tbody>
+              <% group_names = months.flat_map { |m| m.groups.map { |g| [ g.key, g.name ] } }.uniq %>
+              <% group_names.each do |key, name| %>
+                <tr class="border-t border-secondary">
+                  <th class="text-left font-medium py-2 px-2 sticky left-0 bg-container text-primary"><%= name %></th>
+                  <% months.each do |m| %>
+                    <% total = m.groups.find { |g| g.key == key }&.total || 0 %>
+                    <td class="text-right py-2 px-2 <%= key == "income" ? "text-[#1D7A5C]" : "text-primary" %>"><%= total.zero? ? "–" : (key == "income" ? "" : "−") + folego_money(total) %></td>
+                  <% end %>
+                </tr>
+              <% end %>
+              <tr class="border-t-2 border-primary bg-surface-inset">
+                <th class="text-left font-semibold py-2 px-2 sticky left-0 bg-surface-inset text-primary">Resultado do mês</th>
+                <% months.each do |m| %><td class="text-right py-2 px-2 font-semibold <%= folego_net_class(m.net) %>"><%= folego_money(m.net, sign: true) %></td><% end %>
+              </tr>
+              <tr>
+                <th class="text-left font-normal py-2 px-2 sticky left-0 bg-container text-secondary">Acumulado</th>
+                <% months.each do |m| %><td class="text-right py-2 px-2 text-secondary"><%= folego_money(m.cumulative, sign: true) %></td><% end %>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    </section>
+
+    <% endings = months.flat_map { |m| m.ending_names.map { |n| [ n, m.month ] } } %>
+    <% if endings.any? %>
+      <p class="text-sm text-secondary">Terminam no período: <%= endings.map { |name, month| "#{name} em #{folego_month_label(month)}" }.to_sentence %>.</p>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,19 @@
+<div class="space-y-6 pb-10 max-w-xl">
+  <header>
+    <p class="text-sm text-secondary">Plano</p>
+    <h1 class="text-2xl font-semibold text-primary tracking-tight">Importar a sua planilha</h1>
+    <p class="text-sm text-secondary mt-2">Pode estar bagunçada. A IA separa entradas, contas, parcelas e gastos do dia a dia, e só pergunta o que não conseguir entender. Nada é salvo antes de você conferir.</p>
+  </header>
+
+  <%= render DS::Card.new do %>
+    <%= form_with model: @import, url: folego_spreadsheet_imports_path, scope: :folego_spreadsheet_import, multipart: true, class: "space-y-4", data: { turbo: false } do |form| %>
+      <label class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-secondary rounded-xl px-4 py-10 text-center cursor-pointer hover:bg-surface-inset">
+        <%= icon("file-spreadsheet", size: "lg") %>
+        <span class="text-sm font-medium text-primary">Escolher arquivo .xlsx ou .csv</span>
+        <span class="text-xs text-secondary">Até 2 MB</span>
+        <%= form.file_field :file, accept: ".xlsx,.csv", required: true, class: "text-sm text-secondary max-w-full" %>
+      </label>
+      <%= render DS::Button.new(text: "Ler planilha com IA", icon: "sparkles", full_width: true, type: "submit") %>
+    <% end %>
+  <% end %>
+</div>
