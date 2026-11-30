@@ -12,6 +12,7 @@ pin "utils/sankey_zoom", to: "utils/sankey_zoom.mjs"
 pin "utils/transactions_filter_url", to: "utils/transactions_filter_url.mjs"
 pin "@github/hotkey", to: "@github--hotkey.js" # @3.1.1
 pin "@simonwep/pickr", to: "@simonwep--pickr.js" # @1.9.1
+pin "motion" # @14.14.0 (vendored esm.sh bundle)
 
 # D3 packages
 pin "d3" # @7.9.0
