@@ -1,6 +1,9 @@
 class Folego::ForecastsController < Folego::BaseController
   def show
     @forecast = forecast
-    @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.plan"), plan_path ], [ "Mês a mês", nil ] ]
+    @plan = plan
+    @adjustments = Current.family.folego_adjustments.visible.includes(:target).to_a
+    @versions = Current.family.folego_plan_versions.recent.limit(5)
+    folego_crumbs("Mês a mês")
   end
 end

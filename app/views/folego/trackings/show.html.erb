@@ -1,0 +1,100 @@
+<% trk = @tracker %>
+<div class="space-y-6 pb-10 max-w-3xl">
+  <header>
+    <p class="text-sm text-secondary"><%= folego_month_label(trk.month, long: true) %> · dia <%= trk.today.day %> de <%= trk.today.end_of_month.day %></p>
+    <h1 class="text-2xl font-semibold text-primary tracking-tight">Acompanhar o mês</h1>
+  </header>
+  <%= render "folego/nav" %>
+
+  <% if @forecast.empty? %>
+    <%= render DS::Card.new do %>
+      <p class="text-sm text-secondary mb-4">Importe a sua planilha para acompanhar o mês contra o plano.</p>
+      <%= render DS::Link.new(text: "Importar planilha", variant: "primary", icon: "upload", href: new_folego_spreadsheet_import_path) %>
+    <% end %>
+  <% else %>
+    <section class="rounded-2xl bg-[#0B3D33] text-[#F5F6F3] p-5 sm:p-6 grid gap-4 sm:grid-cols-3">
+      <div>
+        <p class="text-xs text-[#9FE1CB]">Planejado para o mês</p>
+        <p class="text-xl font-semibold tabular-nums"><%= folego_money(trk.planned_net, sign: true) %></p>
+      </div>
+      <div>
+        <p class="text-xs text-[#9FE1CB]">No ritmo de hoje</p>
+        <p class="text-xl font-semibold tabular-nums <%= trk.projected_net.negative? ? "text-[#F0997B]" : "text-[#9FE1CB]" %>"><%= trk.has_spending_data? ? folego_money(trk.projected_net, sign: true) : "–" %></p>
+      </div>
+      <div>
+        <p class="text-xs text-[#9FE1CB]"><%= @plan.method_key == "weekly_envelopes" ? "Limite desta semana" : "Sobra do dia a dia" %></p>
+        <p class="text-xl font-semibold tabular-nums"><%= folego_money(@plan.method_key == "weekly_envelopes" ? trk.weekly_limit : trk.variable_left) %></p>
+      </div>
+    </section>
+
+    <% unless trk.has_spending_data? %>
+      <%= render DS::Card.new do %>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <p class="text-sm text-secondary flex-1">Ainda não há gastos reais deste mês nas categorias dos seus envelopes. Importe o extrato para ver o ritmo de cada um.</p>
+          <%= render DS::Link.new(text: "Importar extrato", variant: "primary", size: "sm", icon: "upload", href: new_import_path) %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if trk.needs_readjustment? || @pace_adjustments.any? %>
+      <%= render DS::Card.new do %>
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-base font-semibold text-primary">Reajuste do mês</h2>
+            <p class="text-sm text-secondary">No ritmo atual o mês fecha <%= folego_money(trk.shortfall) %> pior que o planejado.</p>
+          </div>
+          <% if @plan.adjustments_processing? %>
+            <span data-controller="folego-poll" class="text-sm text-secondary">A IA está montando o reajuste…</span>
+          <% else %>
+            <%= render DS::Button.new(text: "Pedir reajuste", size: "sm", icon: "sparkles", href: generate_folego_adjustments_path(source: "pace")) %>
+          <% end %>
+        </div>
+        <% if @pace_adjustments.any? %>
+          <ul class="divide-y divide-secondary">
+            <%= render partial: "folego/adjustments/adjustment", collection: @pace_adjustments %>
+          </ul>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render DS::Card.new do %>
+      <h2 class="text-base font-semibold text-primary mb-1">Envelopes</h2>
+      <p class="text-xs text-secondary mb-4">A marca mostra onde o gasto deveria estar hoje.</p>
+      <% if trk.envelopes.empty? %>
+        <p class="text-sm text-secondary">Nenhum envelope de gasto variável no plano.</p>
+      <% else %>
+        <ul class="space-y-5">
+          <% fraction = (trk.elapsed_fraction * 100).round(1) %>
+          <% trk.envelopes.each do |e| %>
+            <li>
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="text-sm font-medium text-primary"><%= e.envelope.name %></p>
+                <p class="text-sm tabular-nums text-secondary">
+                  <% if e.tracked? %>
+                    <span class="<%= e.state == :ok ? "text-primary" : "text-[#B4442A]" %> font-medium"><%= folego_money(e.spent) %></span> de <%= folego_money(e.budget) %>
+                  <% else %>
+                    <%= folego_money(e.budget) %>
+                  <% end %>
+                </p>
+              </div>
+              <% if e.tracked? %>
+                <div class="relative h-2.5 rounded-full bg-surface-inset mt-2" role="img" aria-label="<%= e.envelope.name %>: <%= (e.spent_ratio * 100).round %>% gasto">
+                  <div class="h-full rounded-full <%= { ok: "bg-[#085041]", warning: "bg-[#F0997B]", over: "bg-[#B4442A]" }[e.state] %>" style="width: <%= [ e.spent_ratio * 100, 100 ].min.round(1) %>%"></div>
+                  <div class="absolute -top-1 -bottom-1 w-0.5 bg-primary" style="left: <%= fraction %>%"></div>
+                </div>
+                <p class="text-xs text-secondary mt-1.5">
+                  <% if e.state == :over %>Passou <%= folego_money(e.spent - e.budget) %> do planejado.
+                  <% elsif e.state == :warning %>No ritmo atual termina o mês em <%= folego_money(e.projected) %>.
+                  <% else %>Dentro do ritmo. Sobram <%= folego_money(e.remaining) %>.
+                  <% end %>
+                </p>
+              <% else %>
+                <p class="text-xs text-secondary mt-1">Sem categoria ligada: o app não consegue medir o gasto real.</p>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

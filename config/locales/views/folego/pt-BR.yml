@@ -1,0 +1,15 @@
+---
+pt-BR:
+  insights:
+    types:
+      folego_monthly_deficit: Plano do mês
+      folego_bill_due: Vencimentos
+      folego_envelope_pace: Ritmo do mês
+    actions:
+      folego_monthly_deficit: Ver ajustes
+      folego_bill_due: Ver contas
+      folego_envelope_pace: Acompanhar o mês
+    templates:
+      folego_monthly_deficit: "%{summary}"
+      folego_bill_due: "%{summary}"
+      folego_envelope_pace: "%{summary}"

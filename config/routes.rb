@@ -520,6 +520,21 @@ Rails.application.routes.draw do
     resources :spreadsheet_imports, only: %i[new create show], path: "importar" do
       post :apply, on: :member
     end
+    resource :plan_method, only: %i[show update], path: "metodos", controller: "methods"
+    resource :journey, only: :show, path: "jornada"
+    resource :tracking, only: :show, path: "acompanhar"
+    resources :debts, only: %i[index update], path: "dividas"
+    resources :activities, only: [], path: "atividades" do
+      patch :toggle, on: :member
+    end
+    resources :adjustments, only: [], path: "ajustes" do
+      post :generate, on: :collection
+      member do
+        post :apply
+        post :undo
+        post :dismiss
+      end
+    end
   end
 
   # Family-wide investment hub, built on the Reports section framework.

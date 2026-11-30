@@ -1,0 +1,27 @@
+<%# One proposed or applied adjustment, with its monthly impact and actions. %>
+<li class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start gap-3">
+  <div class="flex-1 min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      <p class="text-sm font-semibold text-primary"><%= adjustment.title %></p>
+      <% if adjustment.applied? %>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-[#E1F5EE] text-[#085041]">Aplicado</span>
+      <% elsif adjustment.source == "ai" %>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-surface-inset text-secondary">Sugestão da IA</span>
+      <% end %>
+    </div>
+    <% if adjustment.rationale.present? %>
+      <p class="text-sm text-secondary mt-1"><%= adjustment.rationale %></p>
+    <% end %>
+  </div>
+  <div class="flex items-center gap-3 sm:flex-col sm:items-end shrink-0">
+    <p class="text-sm font-semibold tabular-nums text-[#1D7A5C]">+<%= folego_money(adjustment.monthly_impact) %><span class="text-xs font-normal text-secondary"><%= adjustment.kind == "defer_one_off" ? " no mês" : "/mês" %></span></p>
+    <div class="flex gap-2 ml-auto sm:ml-0">
+      <% if adjustment.proposed? %>
+        <%= render DS::Button.new(text: "Dispensar", variant: "ghost", size: "sm", href: dismiss_folego_adjustment_path(adjustment)) %>
+        <%= render DS::Button.new(text: "Aplicar", size: "sm", href: apply_folego_adjustment_path(adjustment)) %>
+      <% elsif adjustment.applied? %>
+        <%= render DS::Button.new(text: "Desfazer", variant: "secondary", size: "sm", href: undo_folego_adjustment_path(adjustment)) %>
+      <% end %>
+    </div>
+  </div>
+</li>

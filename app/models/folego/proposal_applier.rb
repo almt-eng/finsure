@@ -27,6 +27,7 @@ class Folego::ProposalApplier
     ActiveRecord::Base.transaction do
       @items.each { |item| apply(item.to_h.stringify_keys) }
       @import.update!(status: "applied", proposal: @import.proposal.merge("applied_items" => @items.map(&:to_h)))
+      Folego::Plan.for(@import.family).record_version!("Planilha importada: #{@import.filename}")
     end
     Result.new(created: @created, updated: @updated, skipped: @skipped)
   end

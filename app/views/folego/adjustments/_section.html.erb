@@ -1,0 +1,41 @@
+<%# "Para fechar o mês": proposed and applied adjustments. Locals: adjustments, plan, gap. %>
+<section id="ajustes" class="scroll-mt-20">
+  <%= render DS::Card.new do %>
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+      <div>
+        <h2 class="text-base font-semibold text-primary">Para fechar o mês</h2>
+        <p class="text-sm text-secondary mt-0.5">
+          <% if gap.positive? %>
+            Ajustes que cobrem os <%= folego_money(gap) %> que faltam. O impacto é calculado pelo app; a IA escolhe e explica.
+          <% else %>
+            O mês fecha no azul. Os ajustes abaixo dão mais folga.
+          <% end %>
+        </p>
+      </div>
+      <% unless plan.adjustments_processing? %>
+        <%= render DS::Button.new(text: adjustments.any?(&:proposed?) ? "Pedir novos ajustes" : "Sugerir ajustes", variant: "secondary", size: "sm", icon: "sparkles", href: generate_folego_adjustments_path) %>
+      <% end %>
+    </div>
+
+    <% if plan.adjustments_processing? %>
+      <div data-controller="folego-poll" data-folego-poll-interval-value="3000" class="flex items-center gap-3 py-6 text-sm text-secondary">
+        <span class="w-4 h-4 rounded-full border-2 border-[#085041] border-t-transparent animate-spin"></span>
+        A IA está olhando o seu plano e escolhendo os ajustes…
+      </div>
+    <% elsif adjustments.empty? %>
+      <p class="text-sm text-secondary py-2">Nenhum ajuste por enquanto. Toque em “Sugerir ajustes” para a IA montar até três.</p>
+    <% else %>
+      <ul class="divide-y divide-secondary">
+        <%= render partial: "folego/adjustments/adjustment", collection: adjustments %>
+      </ul>
+      <% proposed = adjustments.select(&:proposed?) %>
+      <% if gap.positive? && proposed.any? %>
+        <% covered = proposed.sum(&:monthly_impact) %>
+        <p class="text-xs text-secondary mt-4">Aplicando todos: <%= covered >= gap ? "o mês fecha no azul com #{folego_money(covered - gap)} de folga" : "ainda faltariam #{folego_money(gap - covered)}" %>.</p>
+      <% end %>
+    <% end %>
+    <% if !plan.adjustments_processing? && (plan.adjustments_status != "idle" || plan.adjustments_error.present?) %>
+      <p class="text-xs text-secondary mt-3"><%= adjustments.any?(&:proposed?) ? "A IA não respondeu desta vez; as sugestões acima seguem as regras do app." : "A IA não respondeu desta vez. Tente de novo em instantes." %></p>
+    <% end %>
+  <% end %>
+</section>

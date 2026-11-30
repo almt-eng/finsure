@@ -14,7 +14,10 @@ module InsightsHelper
     "bill_not_covered" => "calendar-x",
     "loan_payment_change" => "landmark",
     "bank_fees" => "receipt",
-    "fixed_commitments_ratio" => "scale"
+    "fixed_commitments_ratio" => "scale",
+    "folego_monthly_deficit" => "calendar-range",
+    "folego_bill_due" => "calendar-clock",
+    "folego_envelope_pace" => "gauge"
   }.freeze
 
   def insight_icon_key(insight)
@@ -133,6 +136,12 @@ module InsightsHelper
     when "budget_at_risk", "budget_on_track"
       return nil unless insight.period_start
       { text: t("insights.actions.budget"), href: budget_path(Budget.date_to_param(insight.period_start)) }
+    when "folego_monthly_deficit"
+      { text: t("insights.actions.folego_monthly_deficit"), href: folego_forecast_path(anchor: "ajustes") }
+    when "folego_bill_due"
+      { text: t("insights.actions.folego_bill_due"), href: recurring_transactions_path }
+    when "folego_envelope_pace"
+      { text: t("insights.actions.folego_envelope_pace"), href: folego_tracking_path }
     when "maintained_goal_depleted"
       goal = insight.family.goals.find_by(id: metadata["goal_id"])
       goal && { text: t("insights.actions.maintained_goal_depleted"), href: goal_path(goal) }

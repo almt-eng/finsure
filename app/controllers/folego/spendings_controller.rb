@@ -3,6 +3,7 @@ class Folego::SpendingsController < Folego::BaseController
     @forecast = forecast
     @month = @forecast.current
     @insights = Folego::SpendingInsights.new(@forecast).call
-    @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.plan"), plan_path ], [ "Para onde vai", nil ] ]
+    @tracker = tracker
+    folego_crumbs("Para onde vai")
   end
 end
