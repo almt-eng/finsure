@@ -16,9 +16,15 @@
       <%= current.positive? ? "#{folego_month_label(current.month, long: true)} fecha no azul." : "Faltam #{folego_money(forecast.gap)} para fechar #{folego_month_label(current.month, long: true).downcase}." %>
       <% if (turn = forecast.first_positive_month) && !current.positive? %>Vira positivo em <%= folego_month_label(turn) %>.<% end %>
     </p>
-    <div class="flex gap-3 mt-4 text-sm">
+    <% pending = Current.family.folego_adjustments.proposed.count %>
+    <% if pending.positive? %>
+      <p class="text-sm text-primary mt-2"><%= link_to "#{pending} #{pending == 1 ? 'ajuste sugerido' : 'ajustes sugeridos'} para fechar o mês", folego_forecast_path(anchor: "ajustes"), class: "text-link hover:underline" %></p>
+    <% end %>
+    <div class="flex flex-wrap gap-x-3 gap-y-1 mt-4 text-sm">
+      <%= link_to "Acompanhar", folego_tracking_path, class: "text-link hover:underline" %>
       <%= link_to "Para onde vai", folego_spending_path, class: "text-link hover:underline" %>
-      <%= link_to "Importar de novo", new_folego_spreadsheet_import_path, class: "text-link hover:underline" %>
+      <%= link_to "Métodos", folego_plan_method_path, class: "text-link hover:underline" %>
+      <%= link_to "Jornada", folego_journey_path, class: "text-link hover:underline" %>
     </div>
   <% end %>
 <% end %>

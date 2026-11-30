@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1109,6 +1109,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
     t.index ["status"], name: "index_fio_items_on_status"
   end
 
+  create_table "folego_activities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.date "week_start", null: false
+    t.string "key", null: false
+    t.string "title", null: false
+    t.text "body"
+    t.string "href"
+    t.datetime "done_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id", "week_start", "key"], name: "index_folego_activities_on_family_id_and_week_start_and_key", unique: true
+    t.index ["family_id"], name: "index_folego_activities_on_family_id"
+  end
+
+  create_table "folego_adjustments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.string "kind", null: false
+    t.string "source", default: "rules", null: false
+    t.string "status", default: "proposed", null: false
+    t.string "title", null: false
+    t.text "rationale"
+    t.decimal "monthly_impact", precision: 19, scale: 4, default: "0.0", null: false
+    t.string "target_type"
+    t.uuid "target_id"
+    t.jsonb "params", default: {}, null: false
+    t.datetime "applied_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id", "status"], name: "index_folego_adjustments_on_family_id_and_status"
+    t.index ["family_id"], name: "index_folego_adjustments_on_family_id"
+    t.index ["target_type", "target_id"], name: "index_folego_adjustments_on_target_type_and_target_id"
+  end
+
   create_table "folego_debt_details", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "recurring_transaction_id", null: false
     t.decimal "monthly_interest_rate", precision: 7, scale: 4
@@ -1117,6 +1150,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["recurring_transaction_id"], name: "index_folego_debt_details_on_recurring_transaction_id", unique: true
+  end
+
+  create_table "folego_plan_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.integer "number", null: false
+    t.string "reason", null: false
+    t.string "method_key"
+    t.jsonb "snapshot", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id", "number"], name: "index_folego_plan_versions_on_family_id_and_number", unique: true
+    t.index ["family_id"], name: "index_folego_plan_versions_on_family_id"
   end
 
   create_table "folego_planned_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1132,6 +1177,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
     t.index ["category_id"], name: "index_folego_planned_entries_on_category_id"
     t.index ["family_id", "month"], name: "index_folego_planned_entries_on_family_id_and_month"
     t.index ["family_id"], name: "index_folego_planned_entries_on_family_id"
+  end
+
+  create_table "folego_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.string "method_key"
+    t.integer "version", default: 0, null: false
+    t.string "adjustments_status", default: "idle", null: false
+    t.text "adjustments_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id"], name: "index_folego_plans_on_family_id", unique: true
   end
 
   create_table "folego_spending_envelopes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3300,9 +3356,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
   add_foreign_key "financekit_transactions", "financekit_accounts", on_delete: :nullify
   add_foreign_key "fio_accounts", "fio_items"
   add_foreign_key "fio_items", "families"
+  add_foreign_key "folego_activities", "families"
+  add_foreign_key "folego_adjustments", "families"
   add_foreign_key "folego_debt_details", "recurring_transactions", on_delete: :cascade
+  add_foreign_key "folego_plan_versions", "families"
   add_foreign_key "folego_planned_entries", "categories", on_delete: :nullify
   add_foreign_key "folego_planned_entries", "families"
+  add_foreign_key "folego_plans", "families"
   add_foreign_key "folego_spending_envelopes", "categories", on_delete: :nullify
   add_foreign_key "folego_spending_envelopes", "families"
   add_foreign_key "folego_spreadsheet_imports", "families"

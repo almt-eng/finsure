@@ -1,0 +1,46 @@
+<% recommended = @methods.recommended_key %>
+<div class="space-y-6 pb-10 max-w-4xl">
+  <header>
+    <p class="text-sm text-secondary"><%= @forecast.gap.positive? ? "Faltam #{folego_money(@forecast.gap)} em #{folego_month_label(@forecast.current.month, long: true).downcase}" : "#{folego_month_label(@forecast.current.month, long: true)} fecha no azul" %></p>
+    <h1 class="text-2xl font-semibold text-primary tracking-tight">Escolha um caminho</h1>
+  </header>
+  <%= render "folego/nav" %>
+
+  <% if @forecast.empty? %>
+    <%= render DS::Card.new do %>
+      <p class="text-sm text-secondary mb-4">Os métodos usam os números do seu plano. Importe a planilha primeiro.</p>
+      <%= render DS::Link.new(text: "Importar planilha", variant: "primary", icon: "upload", href: new_folego_spreadsheet_import_path) %>
+    <% end %>
+  <% else %>
+    <p class="text-sm text-secondary">Cada caminho foi calculado com o seu plano deste mês. Você pode trocar a qualquer hora; o app guarda uma nova versão do plano.</p>
+    <div class="grid gap-4 md:grid-cols-3">
+      <% @methods.options.each do |option| %>
+        <% chosen = @plan.method_key == option.key %>
+        <div class="rounded-xl border <%= chosen ? "border-[#085041] ring-1 ring-[#085041]" : "border-secondary" %> bg-container p-5 flex flex-col gap-3 <%= "opacity-60" unless option.available %>">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-semibold text-primary"><%= option.title %></h2>
+            <% if chosen %>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-[#085041] text-[#F5F6F3]">Seu método</span>
+            <% elsif option.key == recommended %>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-[#E1F5EE] text-[#085041]">Recomendado</span>
+            <% end %>
+          </div>
+          <p class="text-sm text-secondary"><%= option.tagline %></p>
+          <% if option.available %>
+            <p class="text-sm font-medium <%= option.closes ? "text-[#1D7A5C]" : "text-[#B4442A]" %>"><%= option.result %></p>
+            <ul class="space-y-1.5 text-sm text-primary">
+              <% option.steps.each do |step| %>
+                <li class="flex gap-2"><span class="text-[#085041] shrink-0"><%= icon("check", size: "sm", color: "current") %></span><span><%= step %></span></li>
+              <% end %>
+            </ul>
+            <div class="mt-auto pt-2">
+              <% unless chosen %>
+                <%= render DS::Button.new(text: "Seguir este caminho", variant: option.key == recommended ? "primary" : "secondary", size: "sm", full_width: true, href: folego_plan_method_path, method: :patch, params: { method_key: option.key }) %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

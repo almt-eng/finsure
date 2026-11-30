@@ -1,0 +1,54 @@
+<div class="space-y-6 pb-10 max-w-3xl">
+  <header>
+    <p class="text-sm text-secondary"><%= @debts.size %> <%= @debts.size == 1 ? "dívida parcelada" : "dívidas parceladas" %> · <%= folego_money(@debts.sum(&:monthly_amount)) %> por mês</p>
+    <h1 class="text-2xl font-semibold text-primary tracking-tight">Dívidas</h1>
+  </header>
+  <%= render "folego/nav" %>
+
+  <% if @debts.empty? %>
+    <%= render DS::Card.new do %>
+      <p class="text-sm text-secondary">Nenhuma parcela no plano. Elas aparecem aqui quando a planilha tem empréstimos, acordos ou compras parceladas.</p>
+    <% end %>
+  <% else %>
+    <p class="text-sm text-secondary">Com os juros e o saldo para quitação, o app mostra qual dívida pesa mais e quanto antecipar economiza.</p>
+    <% @debts.each do |debt| %>
+      <% detail = debt.detail %>
+      <% left = debt.remaining_count %>
+      <% last = debt.last_due_on %>
+      <%= render DS::Card.new do %>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-primary"><%= debt.name %></h2>
+            <p class="text-sm text-secondary">
+              <%= folego_money(debt.monthly_amount) %> por mês
+              <% if left %> · faltam <%= left %> <%= left == 1 ? "parcela" : "parcelas" %><% end %>
+              <% if last %> · termina em <%= folego_month_label(last) %><% end %>
+            </p>
+          </div>
+          <% if left %>
+            <p class="text-sm text-secondary text-right">Restante nominal<br><span class="text-base font-semibold text-primary tabular-nums"><%= folego_money(debt.nominal_left) %></span></p>
+          <% end %>
+        </div>
+        <%= form_with url: folego_debt_path(debt.id), method: :patch, scope: :debt, class: "grid gap-3 sm:grid-cols-3 mt-4" do |f| %>
+          <label class="text-xs text-secondary">Juros ao mês (%)
+            <%= f.text_field :monthly_interest_rate, value: detail&.monthly_interest_rate&.to_f, inputmode: "decimal", autocomplete: "off", placeholder: "ex.: 4", class: "mt-1 w-full rounded-lg border border-secondary bg-container px-3 py-2 text-sm text-primary" %>
+          </label>
+          <label class="text-xs text-secondary">Saldo para quitação (R$)
+            <%= f.text_field :outstanding_balance, value: detail&.outstanding_balance&.to_f, inputmode: "decimal", autocomplete: "off", placeholder: "peça ao credor", class: "mt-1 w-full rounded-lg border border-secondary bg-container px-3 py-2 text-sm text-primary" %>
+          </label>
+          <label class="text-xs text-secondary">Credor
+            <%= f.text_field :lender, value: detail&.lender, autocomplete: "off", placeholder: "ex.: Sicoob", class: "mt-1 w-full rounded-lg border border-secondary bg-container px-3 py-2 text-sm text-primary" %>
+          </label>
+          <div class="sm:col-span-3 flex justify-end">
+            <%= render DS::Button.new(text: "Salvar", variant: "secondary", size: "sm", type: "submit") %>
+          </div>
+        <% end %>
+        <% if (savings = debt.payoff_savings) %>
+          <p class="text-sm mt-3 <%= savings.positive? ? "text-[#1D7A5C]" : "text-secondary" %>">
+            <%= savings.positive? ? "Quitar hoje economiza #{folego_money(savings)} em relação a pagar as #{left} parcelas." : "O saldo informado não é menor que as parcelas restantes." %>
+          </p>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

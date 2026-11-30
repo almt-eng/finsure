@@ -1,0 +1,72 @@
+<% stages = @journey.stages %>
+<% streak = @journey.streak %>
+<div class="space-y-6 pb-10 max-w-3xl">
+  <header>
+    <p class="text-sm text-secondary">Semana de <%= l(Folego::Activity.week_start_for, format: "%d/%m") %><%= " · método: #{Folego::Methods::TITLES[@plan.method_key]}" if @plan.method_key %></p>
+    <h1 class="text-2xl font-semibold text-primary tracking-tight">Sua jornada</h1>
+  </header>
+  <%= render "folego/nav" %>
+
+  <%= render DS::Card.new do %>
+    <ol class="grid grid-cols-4 gap-2" aria-label="Etapas">
+      <% stages.each_with_index do |stage, i| %>
+        <li class="flex flex-col gap-2">
+          <div class="h-1.5 rounded-full <%= stage.state == :next ? "bg-surface-inset" : "bg-[#085041]" %> <%= "opacity-60" if stage.state == :done %>"></div>
+          <div>
+            <p class="text-xs <%= stage.state == :current ? "font-semibold text-primary" : "text-secondary" %>"><%= i + 1 %>. <%= stage.title %></p>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+    <% current = stages.find { |s| s.state == :current } %>
+    <p class="text-sm text-secondary mt-4"><span class="font-medium text-primary">Agora: <%= current.title %>.</span> <%= current.goal %></p>
+    <div class="flex items-center gap-2 mt-3 text-sm">
+      <span class="text-[#B4442A]"><%= icon("flame", size: "sm", color: "current") %></span>
+      <span class="text-primary"><%= streak.zero? ? "Comece a sequência fazendo metade das atividades da semana." : "#{streak} #{streak == 1 ? 'semana' : 'semanas'} seguidas cumprindo o plano." %></span>
+    </div>
+  <% end %>
+
+  <%= render DS::Card.new do %>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-base font-semibold text-primary">Atividades da semana</h2>
+      <span class="text-sm text-secondary tabular-nums"><%= @activities.count(&:done?) %>/<%= @activities.size %></span>
+    </div>
+    <div class="h-1.5 rounded-full bg-surface-inset overflow-hidden mb-4"><div class="h-full bg-[#085041]" style="width: <%= (@journey.week_progress * 100).round %>%"></div></div>
+    <% if @activities.empty? %>
+      <p class="text-sm text-secondary">Nada pendente esta semana.</p>
+    <% else %>
+      <ul class="divide-y divide-secondary">
+        <% @activities.each do |activity| %>
+          <li class="flex items-start gap-3 py-3">
+            <%= button_to toggle_folego_activity_path(activity), method: :patch, class: "mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 #{activity.done? ? 'bg-[#085041] border-[#085041] text-[#F5F6F3]' : 'border-secondary text-transparent hover:border-[#085041]'}", aria: { label: activity.done? ? "Desmarcar #{activity.title}" : "Marcar #{activity.title} como feita" } do %>
+              <%= icon("check", size: "xs", color: "current") %>
+            <% end %>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium <%= activity.done? ? "text-secondary line-through" : "text-primary" %>"><%= activity.title %></p>
+              <% if activity.body.present? %><p class="text-sm text-secondary"><%= activity.body %></p><% end %>
+            </div>
+            <% if activity.href.present? && !activity.done? %>
+              <%= link_to "Abrir", activity.href, class: "text-sm text-link hover:underline shrink-0" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Card.new do %>
+    <h2 class="text-base font-semibold text-primary mb-4">Metas</h2>
+    <ul class="space-y-4">
+      <% @journey.goals.each do |goal| %>
+        <li>
+          <div class="flex items-baseline justify-between gap-3">
+            <p class="text-sm font-medium text-primary"><%= goal.title %></p>
+            <span class="text-sm tabular-nums text-secondary"><%= (goal.progress * 100).round %>%</span>
+          </div>
+          <div class="h-2 rounded-full bg-surface-inset overflow-hidden my-1.5"><div class="h-full rounded-full <%= goal.progress >= 1 ? "bg-[#1D7A5C]" : "bg-[#085041]" %>" style="width: <%= (goal.progress * 100).round %>%"></div></div>
+          <p class="text-xs text-secondary"><%= goal.detail %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -1,0 +1,15 @@
+# Asks the advisor for fresh adjustments in the background (the AI call can
+# take a few seconds) and flips the plan's status so the page stops polling.
+class Folego::ProposeAdjustmentsJob < ApplicationJob
+  queue_as :ai_low_priority
+
+  def perform(family, source: "ai")
+    plan = Folego::Plan.for(family)
+    advisor = source == "pace" ? Folego::MonthTracker.new(family).pace_advisor : Folego::AdjustmentAdvisor.new(family)
+    advisor.call
+    plan.update!(adjustments_status: "idle", adjustments_error: advisor.error)
+  rescue => e
+    plan&.update!(adjustments_status: "failed", adjustments_error: e.message.truncate(300))
+    raise
+  end
+end

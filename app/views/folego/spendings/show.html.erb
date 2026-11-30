@@ -7,8 +7,8 @@
       <p class="text-sm text-secondary"><%= folego_month_label(@month.month, long: true) %> · <%= folego_money(@month.expenses) %> previstos para sair</p>
       <h1 class="text-2xl font-semibold text-primary tracking-tight">Para onde vai o seu dinheiro</h1>
     </div>
-    <%= render DS::Link.new(text: "Mês a mês", variant: "secondary", icon: "table", href: folego_forecast_path) %>
   </header>
+  <%= render "folego/nav" %>
 
   <% if groups.empty? %>
     <%= render DS::Card.new do %>
@@ -68,6 +68,19 @@
       <% end %>
     <% end %>
 
-    <p class="text-xs text-secondary">Estes são os valores planejados. Quando você importar extratos, o gasto real do mês aparece ao lado.</p>
+    <%= render DS::Card.new do %>
+      <p class="text-xs font-semibold uppercase tracking-wider text-secondary mb-2">Como me corrigir</p>
+      <p class="text-sm text-secondary mb-4">Escolha um jeito de fechar a conta e deixe a IA sugerir os ajustes com os seus números.</p>
+      <div class="flex flex-wrap gap-2">
+        <%= render DS::Link.new(text: "Ver métodos", variant: "primary", size: "sm", icon: "route", href: folego_plan_method_path) %>
+        <%= render DS::Link.new(text: "Ajustes sugeridos", variant: "secondary", size: "sm", icon: "sparkles", href: folego_forecast_path(anchor: "ajustes")) %>
+      </div>
+    <% end %>
+
+    <% if @tracker.has_spending_data? %>
+      <p class="text-xs text-secondary">O gasto real de cada envelope aparece na aba Acompanhar.</p>
+    <% else %>
+      <p class="text-xs text-secondary">Estes são os valores planejados. Quando você importar extratos, o gasto real do mês aparece na aba Acompanhar.</p>
+    <% end %>
   <% end %>
 </div>

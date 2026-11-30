@@ -10,6 +10,7 @@ class WeeklyCleanup::Detector
 
   def self.registry
     [
+      WeeklyCleanup::Detectors::FolegoPlanStatus,
       WeeklyCleanup::Detectors::UncategorizedTransactions,
       WeeklyCleanup::Detectors::StaleImports,
       WeeklyCleanup::Detectors::ProviderDataGaps,

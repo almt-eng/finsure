@@ -1,0 +1,15 @@
+---
+en:
+  insights:
+    types:
+      folego_monthly_deficit: Monthly plan
+      folego_bill_due: Bills due
+      folego_envelope_pace: Spending pace
+    actions:
+      folego_monthly_deficit: See adjustments
+      folego_bill_due: See bills
+      folego_envelope_pace: Track the month
+    templates:
+      folego_monthly_deficit: "%{summary}"
+      folego_bill_due: "%{summary}"
+      folego_envelope_pace: "%{summary}"

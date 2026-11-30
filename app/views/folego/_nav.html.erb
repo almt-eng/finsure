@@ -1,0 +1,21 @@
+<%# Fôlego planner tabs: scroll sideways on phones. %>
+<% tabs = [
+  [ "Mês a mês", folego_forecast_path, "table" ],
+  [ "Acompanhar", folego_tracking_path, "gauge" ],
+  [ "Para onde vai", folego_spending_path, "pie-chart" ],
+  [ "Métodos", folego_plan_method_path, "route" ],
+  [ "Jornada", folego_journey_path, "flag" ],
+  [ "Dívidas", folego_debts_path, "landmark" ]
+] %>
+<nav class="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto" aria-label="Planejador">
+  <ul class="flex gap-1 whitespace-nowrap border-b border-secondary">
+    <% tabs.each do |label, href, icon_key| %>
+      <% active = current_page?(href) %>
+      <li>
+        <%= link_to href, class: "inline-flex items-center gap-1.5 px-3 py-2 text-sm border-b-2 -mb-px #{active ? 'border-[#085041] text-primary font-medium' : 'border-transparent text-secondary hover:text-primary'}", aria: { current: (active ? "page" : nil) } do %>
+          <%= icon(icon_key, size: "sm", color: "current") %><span><%= label %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</nav>

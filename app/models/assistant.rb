@@ -22,6 +22,8 @@ module Assistant
     Function::RecordValuation,
     Function::GetValuations,
     Function::GetInsights,
+    # Fôlego planner (fork-only)
+    Function::GetCashForecast,
     # Bills: the whole subsystem is preview-gated, so its tools ride the same
     # per-user flag as the surfaces they operate on. Each tool additionally
     # re-checks the family's recurring feature gate and the user's

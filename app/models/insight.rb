@@ -38,6 +38,9 @@ class Insight < ApplicationRecord
     loan_payment_change
     bank_fees
     fixed_commitments_ratio
+    folego_monthly_deficit
+    folego_bill_due
+    folego_envelope_pace
   ].freeze
 
   # How many the dashboard widget shows. Shared so PagesController (first render)
