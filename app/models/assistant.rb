@@ -52,9 +52,7 @@ module Assistant
     Function::CreateRule,
     Function::UpdateRule,
     Function::ApplyRule,
-    Function::PreviewRule,
-    # Fôlego: applying an adjustment edits the family's bills and envelopes.
-    Function::ManagePlanAdjustments
+    Function::PreviewRule
   ].freeze
 
   class << self

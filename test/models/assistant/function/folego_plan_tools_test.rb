@@ -67,7 +67,9 @@ class Assistant::Function::FolegoPlanToolsTest < ActiveSupport::TestCase
     classes = Assistant.function_classes(@user)
     assert_includes classes, Assistant::Function::GetPlanJourney
     assert_includes classes, Assistant::Function::ManagePlanAdjustments
-    assert_includes Assistant::FAMILY_CONFIG_FUNCTION_CLASSES, Assistant::Function::ManagePlanAdjustments
+
+    assert_equal "Guests cannot change the family plan", Assistant::Function::ManagePlanAdjustments.new(family_guest).call("action" => "apply")[:error]
+    assert_nil Assistant::Function::ManagePlanAdjustments.new(family_guest).call("action" => "list")[:error]
   end
 
   private

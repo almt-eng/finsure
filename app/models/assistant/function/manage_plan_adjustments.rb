@@ -4,6 +4,7 @@
 # Applying edits the real series and envelopes, exactly like the planner screen.
 class Assistant::Function::ManagePlanAdjustments < Assistant::Function
   ACTIONS = %w[list propose simulate apply undo dismiss choose_method].freeze
+  WRITE_ACTIONS = %w[propose apply undo dismiss choose_method].freeze
 
   class << self
     def name
@@ -43,6 +44,7 @@ class Assistant::Function::ManagePlanAdjustments < Assistant::Function
   end
 
   def call(params = {})
+    return { error: "Guests cannot change the family plan" } if user.guest? && params["action"].to_s.in?(WRITE_ACTIONS)
     return { error: "No plan yet", hint: "Suggest importing the planning spreadsheet under Plan → Importar planilha." } if forecast.empty?
 
     case params["action"]
