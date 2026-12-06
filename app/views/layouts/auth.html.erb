@@ -4,12 +4,12 @@
       <div class="grow flex flex-col justify-center">
         <div class="sm:mx-auto sm:w-full sm:max-w-md">
           <div class="flex flex-col items-center gap-3 mt-2 mb-4 md:mb-6" data-brand-motion-target="reveal">
-            <%= render "shared/folego_mark", size: 72, target: true %>
-            <p class="folego-auth__wordmark text-3xl text-primary">fôlego<span class="folego-auth__dot">.</span></p>
+            <%= render "shared/brand_mark", size: 72, target: true %>
+            <p class="folego-auth__wordmark text-4xl font-semibold text-primary">pila<span class="folego-auth__dot">.</span></p>
             <% if controller_name == "sessions" && action_name.in?(%w[new create]) %>
               <div class="text-center space-y-1">
-                <h1 class="text-lg font-medium text-primary">Respira. Bora organizar.</h1>
-                <p class="text-sm text-secondary">Entre para ver como está seu mês</p>
+                <h1 class="text-lg font-medium text-primary"><%= t("layouts.auth.tagline") %></h1>
+                <p class="text-sm text-secondary"><%= t("layouts.auth.tagline_subtitle") %></p>
               </div>
             <% end %>
           </div>

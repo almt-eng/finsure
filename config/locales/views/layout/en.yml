@@ -26,6 +26,8 @@ en:
       no_account: New to %{product_name}?
       sign_in: Sign in
       sign_up: Create account
+      tagline: Your money, without the drama.
+      tagline_subtitle: Sign in to see how your month is going
     shared:
       footer:
         privacy_policy: Privacy Policy

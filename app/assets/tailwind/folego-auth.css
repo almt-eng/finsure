@@ -1,45 +1,48 @@
 /*
-  Fôlego: brand skin for the auth screens only (sign in, sign up, password reset).
+  Pila: brand skin for the auth screens only (sign in, sign up, password reset).
   Scoped to .folego-auth so the rest of the app keeps the upstream design system.
-  Palette: Mata #085041, Mata profundo #04342C, Folha #1D9E75, Brasa #F0997B,
-  Areia #F6F1E7, Névoa #E1F5EE.
+  Palette: Limão #C6F135, Oliva #5B7A00 (lime that reads on light surfaces),
+  Grafite #12160F, Noite #0E110C, Névoa #F7F8F2.
 */
 .folego-auth {
-  --color-surface: #F6F1E7;
-  --color-surface-inset: #ECE4D3;
-  --color-container: #FFFDF8;
-  --utility-text-primary: #04342C;
-  --utility-text-secondary: #0F6E56;
-  --utility-bg-inverse: #085041;
-  --utility-bg-inverse-hover: #0F6E56;
-  --utility-text-inverse: #E1F5EE;
-  --utility-border-secondary: rgb(8 80 65 / 0.18);
-  --utility-border-primary: rgb(8 80 65 / 0.28);
+  --color-surface: #F7F8F2;
+  --color-surface-inset: #ECEEE3;
+  --color-container: #FFFFFF;
+  --utility-text-primary: #12160F;
+  --utility-text-secondary: #4A5340;
+  --utility-bg-inverse: #12160F;
+  --utility-bg-inverse-hover: #262C20;
+  --utility-text-inverse: #C6F135;
+  --utility-border-secondary: rgb(18 22 15 / 0.14);
+  --utility-border-primary: rgb(18 22 15 / 0.24);
 }
 
 [data-theme="dark"] .folego-auth {
-  --color-surface: #04342C;
-  --color-surface-inset: #085041;
-  --color-container: #0A3F35;
-  --utility-text-primary: #F6F1E7;
-  --utility-text-secondary: #9FE1CB;
-  --utility-bg-inverse: #F6F1E7;
-  --utility-bg-inverse-hover: #E1F5EE;
-  --utility-text-inverse: #04342C;
-  --utility-border-secondary: rgb(225 245 238 / 0.18);
-  --utility-border-primary: rgb(225 245 238 / 0.28);
+  --color-surface: #0E110C;
+  --color-surface-inset: #1A1F16;
+  --color-container: #151912;
+  --utility-text-primary: #F2F5E8;
+  --utility-text-secondary: #A9B399;
+  --utility-bg-inverse: #C6F135;
+  --utility-bg-inverse-hover: #D6F76A;
+  --utility-text-inverse: #12160F;
+  --utility-border-secondary: rgb(242 245 232 / 0.14);
+  --utility-border-primary: rgb(242 245 232 / 0.24);
 }
 
 .folego-auth__wordmark {
-  font-family: ui-serif, Georgia, "Times New Roman", serif;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.04em;
 }
 
 .folego-auth__dot {
-  color: #F0997B;
+  color: #5B7A00;
 }
 
-.folego-auth__mark {
+[data-theme="dark"] .folego-auth__dot {
+  color: #C6F135;
+}
+
+.brand-mark__capsule {
   transform-box: fill-box;
   transform-origin: 50% 50%;
 }

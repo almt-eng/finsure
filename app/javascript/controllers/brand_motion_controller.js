@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 import { animate, stagger } from "motion";
 
-// Fôlego auth screens: the logo "breathes" and the content rises in.
+// Pila auth screens: the logo capsule gently pulses and the content rises in.
 // Everything is visible in the HTML by default, so a slow or failed script
 // never hides the form, and nothing moves for users who prefer reduced motion.
 export default class extends Controller {

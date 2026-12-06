@@ -1,0 +1,12 @@
+<%# Pila logomark: a tilted capsule, half full (money set aside, room to grow).
+    It echoes the floating pill nav. %>
+<% size = local_assigns.fetch(:size, 64) %>
+<svg xmlns="http://www.w3.org/2000/svg" width="<%= size %>" height="<%= size %>" viewBox="0 0 64 64" fill="none" role="img" aria-label="<%= product_name %>">
+  <rect width="64" height="64" rx="18" fill="#12160F" />
+  <g class="brand-mark__capsule" <%= local_assigns[:target] ? "data-brand-motion-target=logo" : "" %>>
+    <g transform="rotate(-35 32 32)">
+      <rect x="12" y="23" width="40" height="18" rx="9" stroke="#C6F135" stroke-width="3.5" />
+      <path d="M21 23h11v18H21a9 9 0 0 1 0-18z" fill="#C6F135" />
+    </g>
+  </g>
+</svg>

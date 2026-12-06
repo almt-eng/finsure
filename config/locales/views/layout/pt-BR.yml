@@ -26,6 +26,8 @@ pt-BR:
       no_account: Novo no %{product_name}?
       sign_in: Entrar
       sign_up: Criar conta
+      tagline: Seu dinheiro, sem drama.
+      tagline_subtitle: Entre para ver como está seu mês
     auth.sign_up:
       existing_account: Já tem uma conta?
       no_account: Novo no %{product_name}?
