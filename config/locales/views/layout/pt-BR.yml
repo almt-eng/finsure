@@ -3,6 +3,7 @@ pt-BR:
   layouts:
     application:
       insights: Insights
+      mobile_nav: Navegação principal
       privacy_mode: Alternar modo de privacidade
       resize_left_sidebar: Redimensionar a barra lateral de contas
       resize_right_sidebar: Redimensionar a barra lateral do assistente

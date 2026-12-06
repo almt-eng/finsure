@@ -1,0 +1,21 @@
+<%# locals: (name:, path:, icon:, icon_custom:, active:, mobile_only: false, desktop_only: false, preview: false) %>
+<%# One tab of the floating mobile pill. The active tab widens into a filled
+    capsule with its label; the others show the icon alone and keep the name
+    for screen readers and as a tooltip. %>
+<%= link_to path,
+      title: name,
+      aria: { current: ("page" if active) },
+      class: class_names(
+        "relative min-w-0 h-12 flex items-center justify-center gap-1.5 rounded-full focus-ring motion-safe:transition-all motion-safe:duration-200",
+        active ? "flex-[2.2] px-3 bg-inverse text-inverse shadow-sm" : "flex-1 text-secondary hover:text-primary active:bg-surface-inset"
+      ) do %>
+  <span class="relative flex">
+    <%= icon(icon, color: "current", custom: icon_custom) %>
+    <% if preview %>
+      <span class="absolute -top-1 -right-1">
+        <%= render DS::Pill.new(tone: :violet, dot_only: true, title: t("shared.preview")) %>
+      </span>
+    <% end %>
+  </span>
+  <%= tag.span name, class: active ? "truncate text-xs font-medium" : "sr-only" %>
+<% end %>

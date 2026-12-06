@@ -30,7 +30,7 @@ class MobileBottomNavClearanceTest < ApplicationSystemTestCase
     visit_account
 
     room = end_of_page
-    assert_equal room["expected"], room["padding"], "#main's bottom padding isn't 5rem plus the safe area"
+    assert_equal room["expected"], room["padding"], "#main's bottom padding isn't 6rem plus the safe area"
     assert_equal room["expected"], room["spacer"], "#main's end spacer isn't as tall as its bottom padding"
     # As tall as the padding and taking nothing from the flow, the spacer's
     # box ends where the padding does.
@@ -72,7 +72,7 @@ class MobileBottomNavClearanceTest < ApplicationSystemTestCase
           const main = document.getElementById("main");
           main.scrollTop = main.scrollHeight;
           const probe = document.createElement("div");
-          probe.style.height = "calc(5rem + env(safe-area-inset-bottom))";
+          probe.style.height = "calc(6rem + env(safe-area-inset-bottom))";
           document.body.append(probe);
           const expected = getComputedStyle(probe).height;
           const expectedPx = Math.round(probe.getBoundingClientRect().height);
