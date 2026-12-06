@@ -19,7 +19,7 @@
   --color-link: var(--color-blue-600);
   --color-focus-ring: var(--color-alpha-black-700);
   --color-tertiary: var(--color-alpha-black-100);
-  --color-surface: var(--color-gray-50);
+  --color-surface: var(--color-pila-mist);
   --color-surface-hover: var(--color-gray-100);
   --color-surface-inset: var(--color-gray-100);
   --color-surface-inset-hover: var(--color-gray-200);
@@ -27,9 +27,17 @@
   --color-container-hover: var(--color-gray-50);
   --color-container-inset: var(--color-gray-50);
   --color-container-inset-hover: var(--color-gray-100);
-  --color-nav-indicator: var(--color-black);
+  --color-nav-indicator: var(--color-pila-olive);
   --color-toggle-track: var(--color-gray-300);
   --color-destructive-subtle: var(--color-red-200);
+  --color-pila-lime: #C6F135;
+  --color-pila-lime-hover: #D6F76A;
+  --color-pila-olive: #5B7A00;
+  --color-pila-graphite: #12160F;
+  --color-pila-graphite-hover: #262C20;
+  --color-pila-mist: #F7F8F2;
+  --color-pila-night: #0E110C;
+  --color-pila-night-raised: #151912;
   --color-gray-25: #FAFAFA;
   --color-gray-50: #F7F7F7;
   --color-gray-100: #F0F0F0;
@@ -224,8 +232,12 @@
   --utility-border-destructive: var(--color-red-500);
   --utility-border-inverse: var(--color-alpha-white-200);
   --utility-divide-subdued: var(--color-alpha-black-50);
-  --utility-button-bg-primary: var(--color-gray-900);
-  --utility-button-bg-primary-hover: var(--color-gray-800);
+  --utility-button-bg-primary: var(--color-pila-graphite);
+  --utility-button-bg-primary-hover: var(--color-pila-graphite-hover);
+  --utility-button-text-primary: var(--color-white);
+  --utility-bg-brand: var(--color-pila-lime);
+  --utility-text-on-brand: var(--color-pila-graphite);
+  --utility-text-brand: var(--color-pila-olive);
   --utility-button-bg-secondary: var(--color-gray-50);
   --utility-button-bg-secondary-hover: var(--color-gray-100);
   --utility-button-bg-secondary-strong: var(--color-gray-200);
@@ -256,15 +268,15 @@
     --color-link: var(--color-blue-500);
     --color-focus-ring: var(--color-alpha-white-700);
     --color-tertiary: var(--color-alpha-white-200);
-    --color-surface: var(--color-black);
+    --color-surface: var(--color-pila-night);
     --color-surface-hover: var(--color-gray-800);
     --color-surface-inset: var(--color-gray-800);
     --color-surface-inset-hover: var(--color-gray-800);
-    --color-container: var(--color-gray-900);
+    --color-container: var(--color-pila-night-raised);
     --color-container-hover: var(--color-gray-800);
     --color-container-inset: var(--color-gray-800);
     --color-container-inset-hover: var(--color-gray-700);
-    --color-nav-indicator: var(--color-white);
+    --color-nav-indicator: var(--color-pila-lime);
     --color-toggle-track: var(--color-gray-700);
     --color-destructive-subtle: var(--color-red-800);
     --budget-unused-fill: var(--color-gray-500);
@@ -294,8 +306,12 @@
     --utility-border-destructive: var(--color-red-400);
     --utility-border-inverse: var(--color-alpha-black-300);
     --utility-divide-subdued: var(--color-alpha-white-200);
-    --utility-button-bg-primary: var(--color-white);
-    --utility-button-bg-primary-hover: var(--color-gray-50);
+    --utility-button-bg-primary: var(--color-pila-lime);
+    --utility-button-bg-primary-hover: var(--color-pila-lime-hover);
+    --utility-button-text-primary: var(--color-pila-graphite);
+    --utility-bg-brand: var(--color-pila-lime);
+    --utility-text-on-brand: var(--color-pila-graphite);
+    --utility-text-brand: var(--color-pila-lime);
     --utility-button-bg-secondary: var(--color-gray-700);
     --utility-button-bg-secondary-hover: var(--color-gray-600);
     --utility-button-bg-secondary-strong: var(--color-gray-700);
@@ -421,13 +437,33 @@
 }
 
 @utility button-bg-primary {
-  @apply bg-gray-900;
+  @apply bg-pila-graphite;
   @apply bg-(--utility-button-bg-primary);
 }
 
 @utility button-bg-primary-hover {
-  @apply bg-gray-800;
+  @apply bg-pila-graphite-hover;
   @apply bg-(--utility-button-bg-primary-hover);
+}
+
+@utility button-text-primary {
+  @apply text-white;
+  @apply text-(--utility-button-text-primary);
+}
+
+@utility bg-brand {
+  @apply bg-pila-lime;
+  @apply bg-(--utility-bg-brand);
+}
+
+@utility text-on-brand {
+  @apply text-pila-graphite;
+  @apply text-(--utility-text-on-brand);
+}
+
+@utility text-brand {
+  @apply text-pila-olive;
+  @apply text-(--utility-text-brand);
 }
 
 @utility button-bg-secondary {

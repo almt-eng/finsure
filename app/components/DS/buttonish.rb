@@ -4,8 +4,8 @@
 class DS::Buttonish < DesignSystemComponent
   VARIANTS = {
     primary: {
-      container_classes: "text-inverse bg-inverse hover:bg-inverse-hover disabled:bg-gray-500 theme-dark:disabled:bg-gray-400",
-      icon_classes: "text-inverse"
+      container_classes: "button-text-primary button-bg-primary hover:button-bg-primary-hover disabled:bg-gray-500 theme-dark:disabled:bg-gray-400",
+      icon_classes: "text-current"
     },
     secondary: {
       container_classes: "text-primary bg-gray-200 theme-dark:bg-gray-700 hover:bg-gray-300 theme-dark:hover:bg-gray-600 disabled:bg-gray-200 theme-dark:disabled:bg-gray-600",
@@ -125,11 +125,11 @@ class DS::Buttonish < DesignSystemComponent
   def icon_color
     # Map variant to icon color for the icon helper
     case variant
-    when :primary, :icon_inverse
+    when :icon_inverse
       :white
     when :destructive, :outline_destructive
       :destructive
-    when :accent, :outline_muted
+    when :primary, :accent, :outline_muted
       # Inherit the container's own text color so the glyph always matches its
       # label, including on hover, instead of tracking a second colour by hand.
       :current

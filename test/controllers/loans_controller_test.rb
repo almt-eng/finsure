@@ -1408,7 +1408,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     get account_path(@account, tab: "extra_repayments")
     assert_select "#{form} button[type='submit']", count: 1 do |buttons|
       assert_includes buttons.first["class"], "w-full", "a single action is full width"
-      assert_includes buttons.first["class"], "bg-inverse", "and primary, not outline"
+      assert_includes buttons.first["class"], "button-bg-primary", "and primary, not outline"
     end
     assert_select "#{form} a[href='#{clear_href}']", count: 0
 
@@ -1418,7 +1418,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "#{form} button[type='submit']", count: 1 do |buttons|
       assert_not_includes buttons.first["class"], "w-full", "a pair keeps natural widths"
-      assert_includes buttons.first["class"], "bg-inverse", "Apply stays the primary"
+      assert_includes buttons.first["class"], "button-bg-primary", "Apply stays the primary"
     end
   end
 
