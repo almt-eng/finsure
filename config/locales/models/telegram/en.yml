@@ -1,0 +1,60 @@
+---
+en:
+  telegram:
+    chat_title: "Telegram: %{text}"
+    not_linked: This chat isn't linked yet. In the app, open Settings → Telegram, tap "Generate link" and open the link here.
+    start_without_token: Hi! To get started, open Settings → Telegram in the app, tap "Generate link" and open the link here.
+    invalid_token: That code no longer works. Generate a new one in Settings → Telegram.
+    chat_taken: This chat is already linked to someone else. Send /unlink in it before linking again.
+    linked: "All set, %{name}! This chat is now linked to your account."
+    unlinked: Chat unlinked. To use the bot again, generate a link in Settings → Telegram.
+    preview_off: The Telegram bot is a preview feature. Turn on "Preview features" in Settings → Preferences.
+    assistant_off: To ask questions, turn on the AI assistant in the app first. You can already log expenses, like "groceries 52.90".
+    assistant_failed: I couldn't answer right now. Try again in a moment.
+    unsupported: For now I understand text and photos of receipts.
+    help: |-
+      <b>How to use it</b>
+      • Log an expense: "groceries 52.90" or "uber 23"
+      • Another day: "ontem pharmacy 18.50" or "03/12 bakery 9"
+      • Income: "received 3200 salary"
+      • Send a photo of a receipt
+      • Ask: "how much can I still spend this month?"
+
+      /today · today's spending
+      /month · the month so far
+      /reminder 21:00 · daily reminder (/reminder off turns it off)
+      /unlink · unlinks this chat
+    receipt:
+      reading: 📸 Reading the receipt…
+      unreadable: I couldn't read that receipt. Try a sharper photo, or type it, like "groceries 52.90".
+      ai_unavailable: Reading receipts needs AI set up in the app. Type the expense instead, like "groceries 52.90".
+    reminder:
+      set: "⏰ Got it: I'll remind you at %{time} if nothing was logged that day."
+      "off": Daily reminder turned off.
+      usage: "Use /reminder 21:00 (on the hour or half hour, 06:00 to 23:30) or /reminder off."
+      nudge: 👋 Nothing logged today yet. Spent anything? Just send it to me, like "groceries 52.90".
+    expense:
+      logged: "✅ Logged:"
+      confirmed: "✔️ Confirmed:"
+      undone: "↩️ Undone:"
+      no_category: Uncategorized
+      default_name:
+        expense: Expense
+        income: Income
+      no_account: I couldn't find an account of yours to log this to. Create an account in the app first.
+      failed: I couldn't save that. Try again, or log it in the app.
+      gone: That transaction no longer exists.
+      confirmed_toast: Confirmed
+      undone_toast: Undone
+      category_set: "Category: %{category}"
+    buttons:
+      confirm: ✅ Ok
+      category: 🏷️ Category
+      undo: ↩️ Undo
+      back: ← Back
+    summary:
+      today_title: Today
+      today_empty: Nothing logged today yet.
+      spent: "Spent:"
+      month_title: "Since %{start}"
+      budget_left: "You can still spend <b>%{amount}</b> in this month's budget."
