@@ -60,6 +60,56 @@ export default class extends Controller {
     }, 200);
   }
 
+  // Composer tools (⌘ prompts, @mentions): write text at the caret, or send it
+  // straight away when the prompt needs nothing more from the user.
+  insertText(event) {
+    event.preventDefault();
+    this.#closeMenu(event.currentTarget);
+
+    const { text, send } = event.params;
+    if (!text) return;
+
+    if (send) {
+      this.inputTarget.value = text;
+      this.autoResize();
+      this.formTarget.requestSubmit();
+      return;
+    }
+
+    this.#insertAtCaret(text);
+  }
+
+  // "About this screen": the assistant cannot see the page, so name it.
+  insertScreenContext(event) {
+    event.preventDefault();
+    const title = document.title.split("|")[0].trim();
+    const prompt = event.params.template
+      .replace("%{title}", title)
+      .replace("%{path}", window.location.pathname);
+    this.#insertAtCaret(prompt, { atStart: true });
+  }
+
+  #insertAtCaret(text, { atStart = false } = {}) {
+    const input = this.inputTarget;
+    const value = input.value;
+    const start = atStart ? 0 : (input.selectionStart ?? value.length);
+    const end = atStart ? 0 : (input.selectionEnd ?? value.length);
+    const before = value.slice(0, start);
+    const spacer = before && !before.endsWith(" ") ? " " : "";
+
+    input.value = before + spacer + text + value.slice(end);
+    const caret = (before + spacer + text).length;
+    input.focus();
+    input.setSelectionRange(caret, caret);
+    this.autoResize();
+  }
+
+  #closeMenu(element) {
+    const menu = element.closest("[data-controller~='DS--menu']");
+    if (!menu) return;
+    this.application.getControllerForElementAndIdentifier(menu, "DS--menu")?.close();
+  }
+
   // Newlines require shift+enter, otherwise submit the form (same functionality as ChatGPT and others)
   handleInputKeyDown(e) {
     if (e.key === "Enter" && !e.shiftKey) {

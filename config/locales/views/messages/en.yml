@@ -6,4 +6,36 @@ en:
     chat_form:
       placeholder: "Ask anything ..."
       disclaimer: "AI responses are informational only. Not financial advice!"
-      coming_soon: Coming soon
+    composer_tools:
+      add:
+        title: Add
+        expense: Log expense
+        income: Log income
+        spreadsheet: Read a spreadsheet with AI
+        statement: Import a bank statement
+      commands:
+        title: Shortcuts
+        log_expense:
+          label: Log an expense in chat
+          prompt: "Log an expense: "
+        month_summary:
+          label: Month summary
+          prompt: "Summarize our finances this month: what came in, what went out and what is still to pay."
+        bills_due:
+          label: Bills to pay
+          prompt: Which bills do we still have to pay this month, and when is each one due?
+        can_spend:
+          label: How much can I still spend?
+          prompt: How much can we still spend this month without missing a bill or leaving the plan?
+        save_more:
+          label: Where to save
+          prompt: Where are we spending more than usual, and where can we save?
+        plan_status:
+          label: How the plan is going
+          prompt: How is our plan going? Are we on track to have money left over to invest?
+      mention:
+        title: Mention an account or category
+        empty: Create an account to mention it here
+      this_screen:
+        title: Ask about this screen
+        prompt: "About the \"%{title}\" screen (%{path}): "

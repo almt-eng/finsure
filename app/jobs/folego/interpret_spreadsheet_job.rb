@@ -1,5 +1,6 @@
 class Folego::InterpretSpreadsheetJob < ApplicationJob
-  queue_as :ai_low_priority
+  # User-started prompt work, like statement extraction.
+  queue_as { Ai::Routes::QUEUES.fetch(:prompt) }
 
   def perform(import)
     return if import.finished? || import.review?

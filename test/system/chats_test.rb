@@ -45,6 +45,36 @@ class ChatsTest < ApplicationSystemTestCase
     end
   end
 
+  test "composer tools fill the message box" do
+    with_env_overrides OPENAI_ACCESS_TOKEN: "test-token" do
+      chat = @user.chats.first
+      @user.update!(ai_enabled: true, last_viewed_chat: chat, locale: "en")
+      account = Account.accessible_by(@user).visible.alphabetically.first
+      tools = ->(key) { I18n.t("messages.composer_tools.#{key}", locale: :en) }
+
+      visit root_url
+
+      within "#chat-container" do
+        input = find("#chat-form textarea")
+
+        find("[data-testid='chat-tool-mention'] button[aria-label='#{tools.("mention.title")}']").click
+        click_on account.name
+        assert_equal "@#{account.name} ", input.value
+
+        find("[data-testid='chat-tool-commands'] button[aria-label='#{tools.("commands.title")}']").click
+        click_on tools.("commands.log_expense.label")
+        assert_equal "@#{account.name} #{tools.("commands.log_expense.prompt")}", input.value
+
+        find("button[aria-label='#{tools.("this_screen.title")}']").click
+        assert_match(/\(\/\): @#{Regexp.escape(account.name)}/, input.value)
+
+        find("[data-testid='chat-tool-add'] button[aria-label='#{tools.("add.title")}']").click
+        assert_link tools.("add.expense")
+        assert_link tools.("add.spreadsheet")
+      end
+    end
+  end
+
   test "the message box shows three lines before it scrolls" do
     with_env_overrides OPENAI_ACCESS_TOKEN: "test-token" do
       chat = @user.chats.first

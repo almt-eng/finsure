@@ -1,4 +1,6 @@
 class Folego::SpreadsheetImportsController < Folego::BaseController
+  EDITABLE_FIELDS = %w[include kind name amount first_month last_month installments_total group monthly_interest_rate].freeze
+
   before_action :set_import, only: %i[show apply]
 
   def new
@@ -11,14 +13,20 @@ class Folego::SpreadsheetImportsController < Folego::BaseController
     @import = Current.family.folego_spreadsheet_imports.new(user: Current.user, filename: file.try(:original_filename))
     @import.file.attach(file) if file.present?
 
-    if @import.save
-      Folego::InterpretSpreadsheetJob.perform_later(@import)
-      redirect_to folego_spreadsheet_import_path(@import)
-    else
-      @breadcrumbs = folego_breadcrumbs("Importar planilha")
-      flash.now[:alert] = "Envie um arquivo .xlsx ou .csv de até 2 MB."
-      render :new, status: :unprocessable_entity
+    unless @import.valid?
+      render_new_with_alert("Envie um arquivo .xlsx ou .csv de até 2 MB.")
+      return
     end
+
+    # Read here, from the request's tempfile: the worker runs in another
+    # container and cannot open files kept on this process's local disk.
+    io = file.tempfile.tap(&:rewind)
+    @import.grid = Folego::SpreadsheetReader.call(io, filename: file.original_filename)
+    @import.save!
+    Folego::InterpretSpreadsheetJob.perform_later(@import)
+    redirect_to folego_spreadsheet_import_path(@import)
+  rescue Folego::SpreadsheetReader::Error => e
+    render_new_with_alert(e.message)
   end
 
   def show
@@ -45,6 +53,12 @@ class Folego::SpreadsheetImportsController < Folego::BaseController
   end
 
   private
+    def render_new_with_alert(message)
+      @breadcrumbs = folego_breadcrumbs("Importar planilha")
+      flash.now[:alert] = message
+      render :new, status: :unprocessable_entity
+    end
+
     def set_import
       @import = Current.family.folego_spreadsheet_imports.find(params[:id])
     end
@@ -56,10 +70,7 @@ class Folego::SpreadsheetImportsController < Folego::BaseController
     # The proposal holds what the AI read; the form only carries the fields a
     # person can change. Months for one-offs come from the stored proposal.
     def reviewed_items
-      edits = params.fetch(:items, {}).permit!.to_h
-      @import.items.map do |item|
-        edit = edits[item["id"]] || {}
-        item.merge(edit.slice("include", "kind", "name", "amount", "first_month", "last_month", "installments_total", "group", "monthly_interest_rate"))
-      end
+      edits = params.fetch(:items, {}).permit(@import.items.to_h { |item| [ item["id"], EDITABLE_FIELDS ] }).to_h
+      @import.items.map { |item| item.merge(edits[item["id"]] || {}) }
     end
 end

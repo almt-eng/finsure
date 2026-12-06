@@ -54,6 +54,19 @@ class Folego::PlannerControllersTest < ActionDispatch::IntegrationTest
     import = @family.folego_spreadsheet_imports.last
     assert_redirected_to folego_spreadsheet_import_path(import)
     assert_equal "plano.csv", import.filename
+    # The web process reads the grid itself: in production the worker runs in
+    # another container and cannot open files saved to the web's local disk.
+    assert_equal [ [ "Descrição", "11" ], [ "Unimed", "1677" ] ], import.grid
+  end
+
+  test "an unreadable spreadsheet is refused with the reader's message" do
+    file = Rack::Test::UploadedFile.new(StringIO.new("not a zip"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", original_filename: "plano.xlsx")
+
+    assert_no_enqueued_jobs(only: Folego::InterpretSpreadsheetJob) do
+      post folego_spreadsheet_imports_path, params: { folego_spreadsheet_import: { file: file } }
+    end
+    assert_response :unprocessable_entity
+    assert_match "Não consegui abrir o arquivo .xlsx.", response.body
   end
 
   test "a wrong file type is refused" do

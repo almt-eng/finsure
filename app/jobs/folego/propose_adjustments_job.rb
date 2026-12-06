@@ -1,7 +1,8 @@
 # Asks the advisor for fresh adjustments in the background (the AI call can
 # take a few seconds) and flips the plan's status so the page stops polling.
 class Folego::ProposeAdjustmentsJob < ApplicationJob
-  queue_as :ai_low_priority
+  # User-started prompt work, like statement extraction.
+  queue_as { Ai::Routes::QUEUES.fetch(:prompt) }
 
   def perform(family, source: "ai")
     plan = Folego::Plan.for(family)

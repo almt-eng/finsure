@@ -1,0 +1,41 @@
+<%# The composer's quick tools: add things, ready-made questions, @mentions of
+    the family's own accounts and categories, and "about this screen". Items
+    that only write text call chat#insertText; nothing is sent without the
+    user seeing it, except the ⌘ questions that need no extra detail. %>
+<div class="flex items-center gap-1" data-testid="chat-composer-tools">
+  <%= render DS::Menu.new(variant: "button", placement: "top-start", offset: 8, mobile_fullwidth: false, testid: "chat-tool-add") do |menu| %>
+    <% menu.with_button(variant: "icon", icon: "plus", title: t(".add.title"), aria: { label: t(".add.title") }) %>
+    <% menu.with_item(variant: "link", text: t(".add.expense"), icon: "receipt", href: new_transaction_path(nature: "outflow"), frame: :modal) %>
+    <% menu.with_item(variant: "link", text: t(".add.income"), icon: "banknote", href: new_transaction_path(nature: "inflow"), frame: :modal) %>
+    <% menu.with_item(variant: "divider") %>
+    <% menu.with_item(variant: "link", text: t(".add.spreadsheet"), icon: "file-spreadsheet", href: new_folego_spreadsheet_import_path, frame: "_top") %>
+    <% menu.with_item(variant: "link", text: t(".add.statement"), icon: "file-up", href: new_import_path, frame: "_top") %>
+  <% end %>
+
+  <%= render DS::Menu.new(variant: "button", placement: "top-start", offset: 8, mobile_fullwidth: false, max_width: "320px", testid: "chat-tool-commands") do |menu| %>
+    <% menu.with_button(variant: "icon", icon: "command", title: t(".commands.title"), aria: { label: t(".commands.title") }) %>
+    <% chat_quick_commands.each do |command| %>
+      <% menu.with_item(variant: "link", text: t(".commands.#{command[:key]}.label"), icon: command[:icon], href: "#",
+                        data: { action: "chat#insertText", chat_text_param: t(".commands.#{command[:key]}.prompt"), chat_send_param: command[:send] }) %>
+    <% end %>
+  <% end %>
+
+  <% accounts = chat_mention_accounts.to_a %>
+  <% categories = chat_mention_categories.to_a %>
+  <%= render DS::Menu.new(variant: "button", placement: "top-start", offset: 8, mobile_fullwidth: false, max_height: "280px", testid: "chat-tool-mention") do |menu| %>
+    <% menu.with_button(variant: "icon", icon: "at-sign", title: t(".mention.title"), aria: { label: t(".mention.title") }) %>
+    <% if accounts.empty? && categories.empty? %>
+      <% menu.with_item(variant: "link", text: t(".mention.empty"), icon: "info", href: new_account_path, frame: :modal) %>
+    <% end %>
+    <% accounts.each do |account| %>
+      <% menu.with_item(variant: "link", text: account.name, icon: "wallet", href: "#", data: { action: "chat#insertText", chat_text_param: "@#{account.name} " }) %>
+    <% end %>
+    <% menu.with_item(variant: "divider") if accounts.any? && categories.any? %>
+    <% categories.each do |category| %>
+      <% menu.with_item(variant: "link", text: category.name, icon: "tag", href: "#", data: { action: "chat#insertText", chat_text_param: "##{category.name} " }) %>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Button.new(variant: "icon", icon: "mouse-pointer-click", title: t(".this_screen.title"), aria: { label: t(".this_screen.title") },
+                            data: { action: "chat#insertScreenContext", chat_template_param: t(".this_screen.prompt") }) %>
+</div>

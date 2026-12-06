@@ -6,7 +6,7 @@ module Sure
 
     def commit_sha
       if Rails.env.production?
-        ENV["BUILD_COMMIT_SHA"]
+        ENV["BUILD_COMMIT_SHA"].presence || ENV["RAILWAY_GIT_COMMIT_SHA"].presence
       else
         `git rev-parse HEAD`.chomp
       end

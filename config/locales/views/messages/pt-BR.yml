@@ -6,4 +6,36 @@ pt-BR:
     chat_form:
       placeholder: "Pergunte qualquer coisa ..."
       disclaimer: "As respostas da IA são apenas informativas. Não constituem aconselhamento financeiro!"
-      coming_soon: Em breve
+    composer_tools:
+      add:
+        title: Adicionar
+        expense: Lançar despesa
+        income: Lançar entrada
+        spreadsheet: Ler planilha com IA
+        statement: Importar extrato do banco
+      commands:
+        title: Atalhos
+        log_expense:
+          label: Lançar um gasto pelo chat
+          prompt: "Lança um gasto: "
+        month_summary:
+          label: Resumo do mês
+          prompt: "Faz um resumo das nossas finanças deste mês: quanto entrou, quanto saiu e o que ainda falta pagar."
+        bills_due:
+          label: Contas a pagar
+          prompt: Quais contas ainda temos para pagar este mês e quando vence cada uma?
+        can_spend:
+          label: Quanto ainda posso gastar?
+          prompt: Quanto ainda podemos gastar este mês sem atrasar nenhuma conta nem sair do plano?
+        save_more:
+          label: Onde dá para economizar
+          prompt: Onde estamos gastando mais do que o normal e onde dá para economizar?
+        plan_status:
+          label: Como está o plano
+          prompt: Como está o nosso plano? Estamos no caminho para sobrar dinheiro e investir?
+      mention:
+        title: Citar conta ou categoria
+        empty: Crie uma conta para citá-la aqui
+      this_screen:
+        title: Perguntar sobre esta tela
+        prompt: "Sobre a tela \"%{title}\" (%{path}): "
