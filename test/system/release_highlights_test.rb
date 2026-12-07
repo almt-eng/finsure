@@ -100,7 +100,40 @@ class ReleaseHighlightsSystemTest < ApplicationSystemTestCase
     assert_selector "dialog[open]", text: "Hotfix release notes"
   end
 
+  # A release without notes answers 204; asking again on every page would
+  # cost a round trip per navigation for nothing.
+  test "a release without notes is not asked for again in the same session" do
+    Provider::Github.any_instance.stubs(:fetch_release_notes).with("v0.7.5-hotfix.1").returns(nil)
+    visit root_url
+    first_interaction
+
+    page.document.synchronize do
+      stored = page.evaluate_script("sessionStorage.getItem('releaseHighlightNoNotesTag')")
+      raise Capybara::ElementNotFound, "the 204 is not remembered yet" unless stored == "v0.7.5-hotfix.1"
+    end
+
+    visit transactions_url
+    # connect() binds handleFirstInteraction on the instance only when it
+    # arms the fetch; a remembered 204 returns before that.
+    armed = nil
+    page.document.synchronize do
+      armed = page.evaluate_script(<<~JS)
+        (() => {
+          const element = document.querySelector('[data-controller="release-highlight"]');
+          const controller = element && window.Stimulus.getControllerForElementAndIdentifier(element, "release-highlight");
+          return controller ? Object.hasOwn(controller, "handleFirstInteraction") : null;
+        })()
+      JS
+      raise Capybara::ElementNotFound, "the controller is not connected yet" if armed.nil?
+    end
+    assert_equal false, armed
+  end
+
   private
+
+    def first_interaction
+      page.execute_script("window.dispatchEvent(new PointerEvent('pointerdown'))")
+    end
 
     def assert_popup_waiting
       page.document.synchronize do

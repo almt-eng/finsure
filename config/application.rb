@@ -46,6 +46,9 @@ module Sure
         include: %w[text/html text/vnd.turbo-stream.html text/css text/plain text/csv text/javascript
                     application/javascript application/json application/xml image/svg+xml],
         if: ->(_env, status, _headers, _body) { status != 206 }
+
+      require_relative "../app/middleware/immutable_asset_cache"
+      config.middleware.insert_after Rack::Deflater, ImmutableAssetCache
     end
 
     # TODO: This is here for incremental adoption of localization.  This can be removed when all translations are implemented.
