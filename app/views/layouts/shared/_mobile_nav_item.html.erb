@@ -1,15 +1,15 @@
 <%# locals: (name:, path:, icon:, icon_custom:, active:, mobile_only: false, desktop_only: false, preview: false) %>
 <%# One tab of the floating mobile pill. The active tab widens into a filled
     capsule with its label; the others show the icon alone and keep the name
-    for screen readers and as a tooltip. %>
+    for screen readers and as a tooltip. The pill-nav controller moves the
+    capsule on tap, before the next page arrives. %>
+<% classes = mobile_nav_classes %>
 <%= link_to path,
       title: name,
       aria: { current: ("page" if active) },
-      class: class_names(
-        "relative min-w-0 h-12 flex items-center justify-center gap-1.5 rounded-full focus-ring motion-safe:transition-all motion-safe:duration-200",
-        active ? "flex-[2.2] px-3 bg-brand text-on-brand shadow-sm" : "flex-1 text-secondary hover:text-primary active:bg-surface-inset"
-      ) do %>
-  <span class="relative flex">
+      data: { pill_nav_target: "tab", action: "pill-nav#select" },
+      class: class_names("basis-0", classes[:tab], active ? classes[:active] : classes[:inactive]) do %>
+  <span class="relative flex" data-pill-nav-target="icon">
     <%= icon(icon, color: "current", custom: icon_custom) %>
     <% if preview %>
       <span class="absolute -top-1 -right-1">
@@ -17,5 +17,5 @@
       </span>
     <% end %>
   </span>
-  <%= tag.span name, class: active ? "truncate text-xs font-medium" : "sr-only" %>
+  <%= tag.span name, class: active ? classes[:label_active] : classes[:label_inactive], data: { pill_nav_target: "label" } %>
 <% end %>

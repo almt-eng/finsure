@@ -14,6 +14,7 @@
 @import "./print-report.css";
 @import "./privacy-mode.css";
 @import "./folego-auth.css";
+@import "./pila-motion.css";
 
 @layer components {
   .pcr-app{

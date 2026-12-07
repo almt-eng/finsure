@@ -9,6 +9,8 @@
   <%= combobox_style_tag %>
 
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <%# Turbo runs each visit as a view transition; pila-motion.css styles it. %>
+  <meta name="view-transition" content="same-origin">
 
   <%# Applies the sidebar widths the user dragged to before the first paint;
       sidebar_resize_controller only runs once the page's JavaScript has

@@ -231,9 +231,21 @@ end %>
 
     <%# MOBILE - Bottom Nav: a floating pill, inset from the edges and lifted
         clear of the iOS home indicator. %>
-    <%= tag.nav class: "lg:hidden fixed z-10 inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] mx-auto max-w-md flex items-center gap-1 p-1.5 rounded-full bg-container/90 backdrop-blur-md shadow-border-lg",
+    <%# It stays in place across Turbo visits (data-turbo-permanent), so the
+        capsule can glide to a tapped tab while the next page loads. %>
+    <% pill_classes = mobile_nav_classes %>
+    <%= tag.nav id: "mobile-pill-nav",
+      class: "lg:hidden fixed z-10 inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] mx-auto max-w-md flex items-center gap-1 p-1.5 rounded-full bg-container/90 backdrop-blur-md shadow-border-lg",
       aria: { label: t("layouts.application.mobile_nav") },
-      data: { viewport_target: "bottomNav" } do %>
+      data: {
+        viewport_target: "bottomNav",
+        turbo_permanent: true,
+        controller: "pill-nav",
+        pill_nav_active_class: pill_classes[:active],
+        pill_nav_inactive_class: pill_classes[:inactive],
+        pill_nav_label_active_class: pill_classes[:label_active],
+        pill_nav_label_inactive_class: pill_classes[:label_inactive]
+      } do %>
       <% mobile_nav_items.reject { |item| item[:desktop_only] }.each do |nav_item| %>
         <%= render "layouts/shared/mobile_nav_item", **nav_item %>
       <% end %>

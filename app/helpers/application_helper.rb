@@ -112,6 +112,18 @@ module ApplicationHelper
     content_for(:header_description) { page_description }
   end
 
+  # Classes of the floating mobile pill's tabs. The pill-nav Stimulus
+  # controller swaps between them on tap, so they live in one place.
+  def mobile_nav_classes
+    {
+      tab: "relative min-w-0 h-12 flex items-center justify-center gap-1.5 rounded-full focus-ring select-none motion-safe:transition-[flex-grow,padding,background-color,color,box-shadow,transform] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95",
+      active: "grow-[2.2] px-3 bg-brand text-on-brand shadow-sm",
+      inactive: "grow text-secondary hover:text-primary",
+      label_active: "truncate text-xs font-medium",
+      label_inactive: "sr-only"
+    }
+  end
+
   def page_active?(path)
     current_page?(path) || (request.path.start_with?(path) && path != "/")
   end
