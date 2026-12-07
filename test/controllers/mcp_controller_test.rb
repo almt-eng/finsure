@@ -953,7 +953,6 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     SidekiqHealth.stubs(:current).returns(stub(reason: nil))
     @user = users(:family_member)
     pdf_import = PdfImport.create!(family: @user.family, document_type: "bank_statement")
-    Provider::Registry.expects(:preferred_llm_provider).never
 
     with_mcp_env do
       perform_enqueued_jobs(only: Ai::ToolJob) do

@@ -36,7 +36,7 @@ class Folego::PlanActionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the job saves proposals and returns the plan to idle" do
-    Provider::Registry.stubs(:preferred_llm_provider).returns(nil)
+    use_no_ai
     Folego::Plan.for(@family).update!(adjustments_status: "processing")
 
     Folego::ProposeAdjustmentsJob.perform_now(@family)

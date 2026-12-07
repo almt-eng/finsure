@@ -47,12 +47,17 @@ class Ai::Generation
                   :blank_item_check, :judgement_class, :shadow_compare, :shadow_subject, instance_writer: false
   class_attribute :key_aliases, default: {}, instance_writer: false
   class_attribute :required_keys, default: [], instance_writer: false
+  class_attribute :fixed_prompt, default: false, instance_writer: false
 
   class << self
     def feature(key) = self.feature_key = key.to_sym
 
-    # The default prompt folder in app/prompts; a route entry can name another.
-    def prompt(name) = self.prompt_key = name.to_s
+    # The default prompt folder in app/prompts; a route entry can name another, unless `fixed:`
+    # (a generation sharing another feature's routes, whose route prompts are written for that one).
+    def prompt(name, fixed: false)
+      self.prompt_key = name.to_s
+      self.fixed_prompt = fixed
+    end
 
     # A constant schema; features whose enum depends on the input define #schema instead.
     def schema(hash) = self.static_schema = hash
@@ -499,7 +504,7 @@ class Ai::Generation
       generation = slice ? with_items(slice) : self
       return judge(route, generation) if route.judge?
 
-      prompt = Ai::Prompt.for(feature_key, default: prompt_key, route:, family:, locale: prompt_locale, locals: generation.prompt_locals)
+      prompt = Ai::Prompt.for(feature_key, default: prompt_key, route: prompt_route(route), family:, locale: prompt_locale, locals: generation.prompt_locals)
       request = Ai::Transport::Base::Request.new(
         feature: request_feature, family:, model: route.model, instructions: prompt.instructions, input: prompt.input,
         schema: generation.schema, schema_name: schema_label || feature_key, reasoning_effort: route.reasoning_effort,
@@ -551,7 +556,7 @@ class Ai::Generation
       @fixed_tokens ||= {}
       @fixed_tokens[route] ||= begin
         empty = with_items([])
-        prompt = Ai::Prompt.for(feature_key, default: prompt_key, route:, family:, locale: prompt_locale, locals: empty.prompt_locals)
+        prompt = Ai::Prompt.for(feature_key, default: prompt_key, route: prompt_route(route), family:, locale: prompt_locale, locals: empty.prompt_locals)
         Assistant::TokenEstimator.estimate(prompt.instructions) + Assistant::TokenEstimator.estimate(prompt.input) +
           Assistant::TokenEstimator.estimate(empty.schema)
       end
@@ -561,6 +566,8 @@ class Ai::Generation
     def request_feature = @recorded_feature || feature_key
 
     def shadow_run? = request_feature != feature_key
+
+    def prompt_route(route) = (route unless fixed_prompt)
 
     # The user's locale when a user started the work, otherwise the family's.
     def prompt_locale = user&.locale.presence || family&.locale.presence

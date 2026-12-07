@@ -4,9 +4,9 @@ class Folego::ProposeAdjustmentsJob < ApplicationJob
   # User-started prompt work, like statement extraction.
   queue_as { Ai::Routes::QUEUES.fetch(:prompt) }
 
-  def perform(family, source: "ai")
+  def perform(family, user: nil, source: "ai")
     plan = Folego::Plan.for(family)
-    advisor = source == "pace" ? Folego::MonthTracker.new(family).pace_advisor : Folego::AdjustmentAdvisor.new(family)
+    advisor = source == "pace" ? Folego::MonthTracker.new(family, user: user).pace_advisor : Folego::AdjustmentAdvisor.new(family, user: user)
     advisor.call
     plan.update!(adjustments_status: "idle", adjustments_error: advisor.error)
   rescue => e

@@ -93,7 +93,7 @@ class Folego::MonthTracker
     over = tracked_envelopes.select { |e| e.state == :over || e.state == :warning }
     context = "Ritmo do mês (dia #{today.day}): " + over.map { |e| "#{e.envelope.name} gasto #{e.spent.to_f.round(2)} de #{e.budget.to_f.round(2)}, projeção #{e.projected.to_f.round(2)}" }.join("; ") +
               ". Proponha um reajuste para o restante do mês: reduzir outro envelope, pausar uma assinatura ou adiar um avulso."
-    Folego::AdjustmentAdvisor.new(family, forecast: forecast, gap: shortfall, source: "pace", context: context)
+    Folego::AdjustmentAdvisor.new(family, user: user, forecast: forecast, gap: shortfall, source: "pace", context: context)
   end
 
   private

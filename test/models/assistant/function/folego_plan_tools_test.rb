@@ -11,7 +11,7 @@ class Assistant::Function::FolegoPlanToolsTest < ActiveSupport::TestCase
     month = Date.current.beginning_of_month
     folego_series(family: @family, user: @user, name: "Salário", amount: 1_000, first_due_on: month + 4, kind: :income)
     @envelope = @family.folego_spending_envelopes.create!(name: "Mercado", monthly_amount: 1_300, starts_on: month)
-    Provider::Registry.stubs(:preferred_llm_provider).returns(nil)
+    use_no_ai
   end
 
   test "simulate shows the month with a candidate without saving it" do

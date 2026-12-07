@@ -3,8 +3,10 @@ require Rails.root.join("test/support/folego_test_helper").to_s
 
 class Folego::AdjustmentAdvisorTest < ActiveSupport::TestCase
   include FolegoTestHelper
+  ai_capsule!
 
   setup do
+    use_ai_routes(bill_setup: %w[openai/gpt-4.1-mini])
     @user = users(:empty)
     @family = @user.family
     month = Date.current.beginning_of_month
@@ -16,10 +18,10 @@ class Folego::AdjustmentAdvisorTest < ActiveSupport::TestCase
     # 4.000 in, 4.360 out: 360 missing.
   end
 
-  test "without an AI provider the rules close the gap with the least painful candidates" do
-    Provider::Registry.stubs(:preferred_llm_provider).returns(nil)
+  test "without AI the rules close the gap with the least painful candidates" do
+    use_no_ai
 
-    picks = Folego::AdjustmentAdvisor.new(@family).call
+    picks = Folego::AdjustmentAdvisor.new(@family, user: @user).call
 
     assert_equal %w[reduce_envelope pause_bill reduce_bill], picks.map(&:kind), "behavioral cuts first, the fixed bill only to finish the job"
     assert picks.sum(&:monthly_impact) >= 360
@@ -27,13 +29,17 @@ class Folego::AdjustmentAdvisorTest < ActiveSupport::TestCase
   end
 
   test "the AI picks candidates, its amounts stay within bounds and impacts are the app's" do
-    stub_ai([
+    requests = stub_ai(:bill_setup, returns: { adjustments: [
       { candidate_id: "reduce_envelope:#{@food.id}", new_amount: 100, title: "Cortar mercado", rationale: "Dá para cozinhar mais em casa." },
       { candidate_id: "pause_bill:#{@streaming.id}", new_amount: nil, title: "Pausar Streaming", rationale: "Só por dois meses." },
-      { candidate_id: "nope", title: "Inventado", rationale: "x" }
-    ])
+      { candidate_id: "nope", new_amount: nil, title: "Inventado", rationale: "x" }
+    ] })
 
-    picks = Folego::AdjustmentAdvisor.new(@family).call
+    picks = Folego::AdjustmentAdvisor.new(@family, user: @user).call
+
+    request = requests.sole
+    assert_match "Falta fechar: 360.0", request.input
+    assert_match "reduce_envelope:#{@food.id}", request.input
 
     assert_equal 2, picks.size
     food = picks.first
@@ -43,8 +49,16 @@ class Folego::AdjustmentAdvisorTest < ActiveSupport::TestCase
     assert_equal 230, food.monthly_impact
   end
 
+  test "AI is not used without a person whose AI switch is on" do
+    stub_ai(:bill_setup) { flunk "no AI call expected" }
+    @user.update!(ai_enabled: false)
+
+    assert Folego::AdjustmentAdvisor.new(@family, user: @user).call.all? { |p| p.source == "rules" }
+    assert Folego::AdjustmentAdvisor.new(@family).call.all? { |p| p.source == "rules" }
+  end
+
   test "new proposals expire the pending ones" do
-    Provider::Registry.stubs(:preferred_llm_provider).returns(nil)
+    use_no_ai
     old = Folego::AdjustmentAdvisor.new(@family).call
 
     Folego::AdjustmentAdvisor.new(@family).call
@@ -54,25 +68,13 @@ class Folego::AdjustmentAdvisorTest < ActiveSupport::TestCase
   end
 
   test "a failing AI falls back to the rules and reports the error" do
-    llm = mock("llm")
-    llm.stubs(:default_model).returns("m")
-    llm.stubs(:chat_response).returns(Provider::Response.new(success?: false, data: nil, error: StandardError.new("timeout")))
-    Provider::Registry.stubs(:preferred_llm_provider).returns(llm)
+    stub_ai(:bill_setup, raises: Ai::Error::Timeout.new("timeout"))
 
-    advisor = Folego::AdjustmentAdvisor.new(@family)
+    advisor = Folego::AdjustmentAdvisor.new(@family, user: @user)
     picks = advisor.call
 
     assert picks.any?
-    assert_equal "timeout", advisor.error
+    assert picks.all? { |p| p.source == "rules" }
+    assert_equal "A IA não conseguiu montar os ajustes agora; usei a regra padrão.", advisor.error
   end
-
-  private
-    def stub_ai(adjustments)
-      llm = mock("llm")
-      llm.stubs(:default_model).returns("m")
-      request = Provider::LlmConcept::ChatFunctionRequest.new(id: "f", call_id: "c", function_name: "propose_adjustments", function_args: { adjustments: adjustments }.to_json)
-      reply = Provider::LlmConcept::ChatResponse.new(id: "1", model: "m", messages: [], function_requests: [ request ])
-      llm.stubs(:chat_response).returns(Provider::Response.new(success?: true, data: reply, error: nil))
-      Provider::Registry.stubs(:preferred_llm_provider).returns(llm)
-    end
 end

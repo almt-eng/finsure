@@ -80,7 +80,7 @@ class Assistant::Function::ManagePlanAdjustments < Assistant::Function
     end
 
     def propose
-      advisor = Folego::AdjustmentAdvisor.new(family, forecast: forecast)
+      advisor = Folego::AdjustmentAdvisor.new(family, user: user, forecast: forecast)
       picks = advisor.call
       { gap_current_month: forecast.gap.to_f, proposed: picks.map { |a| serialize(a) }, ai_error: advisor.error }.compact
     end

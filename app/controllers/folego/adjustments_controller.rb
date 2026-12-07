@@ -4,7 +4,7 @@ class Folego::AdjustmentsController < Folego::BaseController
   def generate
     source = params[:source] == "pace" ? "pace" : "ai"
     plan.update!(adjustments_status: "processing", adjustments_error: nil)
-    Folego::ProposeAdjustmentsJob.perform_later(Current.family, source: source)
+    Folego::ProposeAdjustmentsJob.perform_later(Current.family, user: Current.user, source: source)
     redirect_back_or_to folego_forecast_path(anchor: "ajustes"), notice: "A IA está montando os ajustes. Leva alguns segundos."
   end
 
