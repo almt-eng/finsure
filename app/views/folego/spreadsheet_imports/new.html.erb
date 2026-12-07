@@ -4,6 +4,9 @@
     <h1 class="text-2xl font-semibold text-primary tracking-tight">Importar a sua planilha</h1>
     <p class="text-sm text-secondary mt-2">Pode estar bagunçada. A IA separa entradas, contas, parcelas e gastos do dia a dia, e só pergunta o que não conseguir entender. Nada é salvo antes de você conferir.</p>
   </header>
+  <% if (resumable = Current.family.folego_spreadsheet_imports.latest_resumable) %>
+    <%= render "folego/spreadsheet_imports/resume", import: resumable %>
+  <% end %>
 
   <%= render DS::Card.new do %>
     <%= form_with model: @import, url: folego_spreadsheet_imports_path, scope: :folego_spreadsheet_import, multipart: true, class: "space-y-4", data: { turbo: false } do |form| %>

@@ -116,4 +116,26 @@ class Folego::PlannerControllersTest < ActionDispatch::IntegrationTest
     get folego_spreadsheet_import_path(import)
     assert_match "demorando mais que o normal", response.body
   end
+
+  test "a sheet still being read or waiting for review can be reopened from the plan" do
+    import = @family.folego_spreadsheet_imports.new(user: @user, filename: "Finanças.xlsx", grid: [ [ "Unimed", "1677" ] ])
+    import.file.attach(io: StringIO.new("a;b\n"), filename: "Finanças.csv", content_type: "text/csv")
+    import.save!
+    import.start_reading!
+
+    [ plan_path, folego_forecast_path, new_folego_spreadsheet_import_path ].each do |path|
+      get path
+      assert_response :success
+      assert_match "A IA ainda está lendo Finanças.xlsx", response.body
+      assert_select "a[href=?]", folego_spreadsheet_import_path(import)
+    end
+
+    import.update!(status: "review", proposal: { "items" => [] })
+    get plan_path
+    assert_match "Finanças.xlsx está pronta para conferir", response.body
+
+    import.update!(status: "applied")
+    get plan_path
+    assert_no_match "Finanças.xlsx", response.body
+  end
 end

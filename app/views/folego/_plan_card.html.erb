@@ -6,6 +6,9 @@
     <h2 class="text-sm font-medium text-primary">Mês a mês</h2>
     <div class="ml-auto"><%= render DS::Link.new(text: "Abrir", variant: "secondary", size: "sm", href: folego_forecast_path) %></div>
   </div>
+  <% if (resumable = Current.family.folego_spreadsheet_imports.latest_resumable) %>
+    <div class="mb-4"><%= render "folego/spreadsheet_imports/resume", import: resumable %></div>
+  <% end %>
   <% if forecast.empty? %>
     <p class="text-sm text-secondary mb-4">Importe a planilha que você já usa e veja, mês a mês, se fecha no azul.</p>
     <%= render DS::Link.new(text: "Importar planilha", variant: "primary", size: "sm", icon: "upload", href: new_folego_spreadsheet_import_path) %>

@@ -31,4 +31,24 @@ class Folego::SpreadsheetImportTest < ActiveSupport::TestCase
 
     assert_not envelope.valid?
   end
+
+  test "the latest import still being read or reviewed, from the last week" do
+    old = create_import(status: "review", created_at: 8.days.ago)
+    review = create_import(status: "review", created_at: 2.days.ago)
+    create_import(status: "failed")
+    create_import(status: "applied")
+
+    assert_equal review, @family.folego_spreadsheet_imports.latest_resumable
+    assert_not_includes @family.folego_spreadsheet_imports.resumable, old
+
+    reading = create_import(status: "processing")
+    assert_equal reading, @family.folego_spreadsheet_imports.latest_resumable
+  end
+
+  private
+    def create_import(**attributes)
+      import = @family.folego_spreadsheet_imports.new(filename: "plano.csv", **attributes)
+      import.file.attach(io: StringIO.new("a;b\n"), filename: "plano.csv", content_type: "text/csv")
+      import.tap(&:save!)
+    end
 end

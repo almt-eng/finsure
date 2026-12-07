@@ -11,6 +11,9 @@
     <%= render DS::Link.new(text: "Importar planilha", variant: "secondary", icon: "upload", href: new_folego_spreadsheet_import_path) %>
   </header>
   <%= render "folego/nav" %>
+  <% if (resumable = Current.family.folego_spreadsheet_imports.latest_resumable) %>
+    <%= render "folego/spreadsheet_imports/resume", import: resumable %>
+  <% end %>
 
   <% if @forecast.empty? %>
     <%= render DS::Card.new do %>

@@ -11,6 +11,7 @@ class Folego::InterpretSpreadsheetJob < ApplicationJob
                                                   on_progress: ->(part) { import.reading_part!(part) }).call
     import.update!(grid: grid, proposal: proposal, status: "review")
   rescue Folego::SpreadsheetReader::Error, Folego::SpreadsheetInterpreter::Error => e
+    Rails.logger.warn("[Folego] spreadsheet import #{import.id} failed: #{e.message}")
     import.fail!(e.message)
   rescue StandardError => e
     Rails.logger.error("[Folego] spreadsheet import #{import.id} failed: #{e.class}: #{e.message}")

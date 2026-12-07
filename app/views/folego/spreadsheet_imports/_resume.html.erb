@@ -1,0 +1,12 @@
+<%# locals: (import:) %>
+<%# A sheet still being read, or read and waiting for review, so leaving the page doesn't lose it. %>
+<% reading = import.uploaded? || import.processing? %>
+<div class="space-y-2">
+  <%= render DS::Alert.new(
+        variant: :info,
+        title: reading ? "A IA ainda está lendo #{import.filename}" : "#{import.filename} está pronta para conferir",
+        message: reading ? "A leitura continua mesmo fora da página." : "Nada foi salvo no seu plano ainda."
+      ) %>
+  <%= render DS::Link.new(text: reading ? "Ver a leitura" : "Conferir a planilha", variant: "primary", size: "sm",
+                          icon: reading ? "loader-circle" : "list-checks", href: folego_spreadsheet_import_path(import)) %>
+</div>

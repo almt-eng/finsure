@@ -13,9 +13,14 @@ class Folego::SpreadsheetImport < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validate :file_acceptable, on: :create
 
+  # Still being read or waiting for review, recent enough that the person may come back to it.
+  scope :resumable, -> { where(status: %w[uploaded processing review], created_at: 7.days.ago..) }
+
   STATUSES.each do |name|
     define_method("#{name}?") { status == name }
   end
+
+  def self.latest_resumable = resumable.order(created_at: :desc).first
 
   def items
     Array(proposal["items"])
