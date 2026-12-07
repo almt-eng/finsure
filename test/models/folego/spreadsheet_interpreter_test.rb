@@ -40,6 +40,37 @@ class Folego::SpreadsheetInterpreterTest < ActiveSupport::TestCase
     assert_equal "O que é esta linha?", items.third["question"]
   end
 
+  test "a long sheet is read in parts, each with the header rows, and reports each part" do
+    @grid = [ [ "Descrição", "11", "12" ], [ "", "", "" ] ] + Array.new(30) { |i| [ "Conta #{i}", "10", "10" ] }
+    requests = stub_ai(:extract_pdf) do |request|
+      rows = request.input.split("Rows to classify").last.scan(/^(\d+)\t/).flatten.map(&:to_i)
+      { items: rows.map { |row| item(row:, name: "Conta #{row}", kind: row.zero? ? "ignore" : "bill", amount: 10) } }
+    end
+    parts = []
+
+    items = interpreter(on_progress: ->(part) { parts << part }).call["items"]
+
+    assert_equal 2, requests.size
+    assert_equal [ [ 1, 2, 0, 25 ], [ 2, 2, 26, 31 ] ], parts.map { [ _1.number, _1.total, _1.first_row, _1.last_row ] }, "the blank row is skipped"
+    assert_no_match "first rows", requests.first.input
+    assert_match "0\tDescrição\t11\t12", requests.second.input.split("Rows to classify").first, "later parts carry the header"
+    assert_equal 31, items.size
+  end
+
+  test "a failed part says which rows it could not read" do
+    @grid = Array.new(30) { |i| [ "Conta #{i}", "10" ] }
+    calls = 0
+    stub_ai(:extract_pdf) do |request|
+      calls += 1
+      raise Ai::Error::Timeout, "timeout" if calls > 1
+
+      { items: [ item(row: 0, name: "Conta 0", kind: "bill", amount: 10) ] }
+    end
+
+    error = assert_raises(Folego::SpreadsheetInterpreter::Error) { interpreter.call }
+    assert_equal "A IA não conseguiu ler as linhas 26 a 30. Tente de novo em instantes.", error.message
+  end
+
   test "fails clearly when the AI finds no items" do
     stub_ai(:extract_pdf, returns: { items: [] })
 
@@ -55,6 +86,7 @@ class Folego::SpreadsheetInterpreterTest < ActiveSupport::TestCase
 
     import.reload
     assert import.review?
+    assert_empty import.progress
     assert_equal "Acordo Sicoob", import.items.first["name"]
     assert_equal [ "Descrição", "11" ], import.grid.first
   end
@@ -66,12 +98,12 @@ class Folego::SpreadsheetInterpreterTest < ActiveSupport::TestCase
     Folego::InterpretSpreadsheetJob.perform_now(import)
 
     assert import.reload.failed?
-    assert_equal "A IA não conseguiu ler a planilha. Tente de novo em instantes.", import.error
+    assert_equal "A IA não conseguiu ler as linhas 1 a 2. Tente de novo em instantes.", import.error
   end
 
   private
-    def interpreter(current_month: Date.current.beginning_of_month)
-      Folego::SpreadsheetInterpreter.new(family: @family, user: @user, grid: @grid, current_month:)
+    def interpreter(current_month: Date.current.beginning_of_month, on_progress: nil)
+      Folego::SpreadsheetInterpreter.new(family: @family, user: @user, grid: @grid, current_month:, on_progress:)
     end
 
     def build_import(csv)

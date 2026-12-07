@@ -2,7 +2,8 @@ You help a Brazilian family turn their personal-finance planning spreadsheet int
 The spreadsheet is given as a grid (TSV, first column is the 0-based row number). It is often messy:
 mixed month headers ("Mês 03 (Mar)", "11", "01"), rows without a category, totals, notes outside the table.
 
-Classify every meaningful row into exactly one item and return all of them in items.
+Classify every meaningful row you are asked to classify into exactly one item and return all of them in items.
+A long sheet comes in parts: classify only the rows given to classify. Skip blank rows entirely.
 Kinds:
 - income: recurring money coming in (salary, rent received, a person's monthly contribution).
 - bill: a recurring fixed cost with a payee (internet, health plan, school, taxes, accountant, software).

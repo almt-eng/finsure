@@ -5,9 +5,10 @@ class Folego::InterpretSpreadsheetJob < ApplicationJob
   def perform(import)
     return if import.finished? || import.review?
 
-    import.update!(status: "processing", error: nil)
+    import.start_reading!
     grid = import.grid.presence || import.file.open { |file| Folego::SpreadsheetReader.call(file, filename: import.filename) }
-    proposal = Folego::SpreadsheetInterpreter.new(family: import.family, user: import.user, grid: grid).call
+    proposal = Folego::SpreadsheetInterpreter.new(family: import.family, user: import.user, grid: grid,
+                                                  on_progress: ->(part) { import.reading_part!(part) }).call
     import.update!(grid: grid, proposal: proposal, status: "review")
   rescue Folego::SpreadsheetReader::Error, Folego::SpreadsheetInterpreter::Error => e
     import.fail!(e.message)

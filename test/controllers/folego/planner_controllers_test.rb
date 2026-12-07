@@ -97,4 +97,23 @@ class Folego::PlannerControllersTest < ActionDispatch::IntegrationTest
     assert_nil @family.recurring_transactions.find_by(name: "Linha estranha")
     assert import.reload.applied?
   end
+
+  test "a sheet being read shows the part the AI is on, and warns when it goes quiet" do
+    import = @family.folego_spreadsheet_imports.new(user: @user, filename: "plano.csv", grid: Array.new(60) { |i| [ "Linha #{i}", "10" ] })
+    import.file.attach(io: StringIO.new("a;b\n"), filename: "plano.csv", content_type: "text/csv")
+    import.save!
+    import.start_reading!
+    import.reading_part!(Folego::SpreadsheetInterpreter::Part.new(number: 2, total: 3, first_row: 25, last_row: 49))
+
+    get folego_spreadsheet_import_path(import)
+    assert_response :success
+    assert_match "60 linhas com conteúdo", response.body
+    assert_match "IA lendo a parte 2 de 3", response.body
+    assert_match "Linhas 26 a 50", response.body
+    assert_no_match "demorando mais que o normal", response.body
+
+    import.update_columns(updated_at: 5.minutes.ago)
+    get folego_spreadsheet_import_path(import)
+    assert_match "demorando mais que o normal", response.body
+  end
 end

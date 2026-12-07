@@ -25,6 +25,35 @@ class Folego::SpreadsheetImport < ApplicationRecord
     items.select { |item| item["question"].present? }
   end
 
+  # While the AI reads: when it started and the part it is on ({ "part", "parts", "first_row",
+  # "last_row", "started_at" }); empty before the job starts and once the proposal is in.
+  def progress
+    processing? ? proposal.fetch("progress", {}) : {}
+  end
+
+  def start_reading!
+    update!(status: "processing", error: nil, proposal: { "progress" => { "started_at" => Time.current.iso8601 } })
+  end
+
+  # Folego::SpreadsheetInterpreter::Part the AI is about to read.
+  def reading_part!(part)
+    current = progress.merge("part" => part.number, "parts" => part.total, "first_row" => part.first_row, "last_row" => part.last_row)
+    update_columns(proposal: { "progress" => current }, updated_at: Time.current)
+  end
+
+  def filled_row_count
+    grid.count { |row| Array(row).any? { |cell| cell.to_s.strip.present? } }
+  end
+
+  # No news from the job for a while: the worker may have restarted mid-read.
+  def stalled?
+    (uploaded? && created_at < 2.minutes.ago) || (processing? && updated_at < 4.minutes.ago)
+  end
+
+  def started_at
+    Time.zone.parse(progress["started_at"].to_s) if progress["started_at"]
+  end
+
   def finished?
     applied? || failed?
   end

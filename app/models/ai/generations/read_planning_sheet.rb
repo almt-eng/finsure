@@ -49,14 +49,15 @@ class Ai::Generations::ReadPlanningSheet < Ai::Generation
   }.freeze
   schema SCHEMA
 
-  # grid: the sheet as TSV, first column the 0-based row number; categories: the family's
-  # category names; current_month: the first day of the month the plan starts from.
-  def initialize(grid:, categories:, current_month:, family:, user: nil)
+  # grid: the rows to classify as TSV, first column the 0-based row number; header: the sheet's
+  # first rows for their month columns, when they aren't among those rows; categories: the
+  # family's category names; current_month: the first day of the month the plan starts from.
+  def initialize(grid:, categories:, current_month:, family:, user: nil, header: nil)
     super(family:, user:)
-    @grid, @categories, @current_month = grid, categories, current_month
+    @grid, @header, @categories, @current_month = grid, header, categories, current_month
   end
 
   def prompt_locals
-    { grid: @grid, categories: @categories, current_month: @current_month.strftime("%Y-%m") }
+    { grid: @grid, header: @header, categories: @categories, current_month: @current_month.strftime("%Y-%m") }
   end
 end

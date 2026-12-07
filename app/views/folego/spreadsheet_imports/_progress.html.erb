@@ -1,0 +1,55 @@
+<%# locals: (import:) %>
+<% progress = import.progress %>
+<% part, parts = progress["part"].to_i, progress["parts"].to_i %>
+<% reading = import.processing? && part.positive? %>
+<% percent = reading ? [ ((part - 1) * 100.0 / parts).round, 5 ].max : 0 %>
+
+<div data-controller="folego-poll" data-folego-poll-interval-value="3000">
+  <%= render DS::Card.new do %>
+    <div class="flex flex-col items-center text-center gap-4 py-8">
+      <%= render DS::ProgressRing.new(percent: percent, size: 72, tone: :success, label: "Leitura da planilha") %>
+      <div class="space-y-1">
+        <h1 class="text-lg font-semibold text-primary">Lendo <%= import.filename %></h1>
+        <% if import.started_at %>
+          <p class="text-xs text-secondary">Começou há <%= distance_of_time_in_words(import.started_at, Time.current, include_seconds: true) %> · a página atualiza sozinha</p>
+        <% end %>
+      </div>
+    </div>
+
+    <ol class="space-y-3 text-sm max-w-sm mx-auto pb-6" aria-live="polite">
+      <li class="flex items-start gap-3">
+        <%= icon("circle-check", size: "sm", color: "success") %>
+        <span class="text-primary">Arquivo recebido · <%= import.filled_row_count %> linhas com conteúdo</span>
+      </li>
+
+      <li class="flex items-start gap-3">
+        <% if reading %>
+          <%= icon("loader-circle", size: "sm", class: "animate-spin") %>
+          <span class="text-primary">
+            IA lendo a parte <%= part %> de <%= parts %>
+            <span class="block text-xs text-secondary">Linhas <%= progress["first_row"].to_i + 1 %> a <%= progress["last_row"].to_i + 1 %>. Cada parte leva uns 20 a 40 segundos.</span>
+          </span>
+        <% elsif import.processing? %>
+          <%= icon("loader-circle", size: "sm", class: "animate-spin") %>
+          <span class="text-primary">Preparando a leitura</span>
+        <% else %>
+          <%= icon("clock", size: "sm") %>
+          <span class="text-secondary">Na fila, esperando o leitor começar</span>
+        <% end %>
+      </li>
+
+      <li class="flex items-start gap-3">
+        <%= icon("circle", size: "sm", color: "current", class: "text-subdued") %>
+        <span class="text-secondary">Montar a revisão para você conferir</span>
+      </li>
+    </ol>
+  <% end %>
+
+  <% if import.stalled? %>
+    <div class="mt-4 space-y-3">
+      <%= render DS::Alert.new(variant: :warning, title: "Está demorando mais que o normal",
+                               message: "Não recebo notícias da leitura há alguns minutos. Se continuar assim, envie a planilha de novo.") %>
+      <%= render DS::Link.new(text: "Enviar de novo", variant: "secondary", icon: "upload", href: new_folego_spreadsheet_import_path) %>
+    </div>
+  <% end %>
+</div>

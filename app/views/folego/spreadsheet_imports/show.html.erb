@@ -3,15 +3,7 @@
 
 <div class="space-y-6 pb-10 max-w-3xl">
   <% if @import.uploaded? || @import.processing? %>
-    <div data-controller="folego-poll" data-folego-poll-interval-value="3000">
-      <%= render DS::Card.new do %>
-        <div class="flex flex-col items-center text-center gap-3 py-12">
-          <span class="w-12 h-12 rounded-full bg-[#E1F5EE] text-[#085041] flex items-center justify-center animate-pulse"><%= icon("sparkles", size: "md", color: "current") %></span>
-          <h1 class="text-lg font-semibold text-primary">Lendo <%= @import.filename %></h1>
-          <p class="text-sm text-secondary max-w-sm">A IA está separando entradas, contas, parcelas e gastos. Costuma levar menos de um minuto; esta página atualiza sozinha.</p>
-        </div>
-      <% end %>
-    </div>
+    <%= render "progress", import: @import %>
 
   <% elsif @import.failed? %>
     <%= render DS::Card.new do %>
