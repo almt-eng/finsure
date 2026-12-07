@@ -23,7 +23,7 @@ function worker(windows = []) {
       openWindow: async (url) => opened.push(url),
     },
   };
-  vm.runInNewContext(source, { self, URL });
+  vm.runInNewContext(source, { self, URL, fetch: () => Promise.resolve({}) });
   return { handlers, shown, opened };
 }
 
@@ -105,4 +105,26 @@ test("failed existing-window navigation falls back to a new insight window", asy
   await dispatch(state, "notificationclick", { notification: { data: { path: "/insights" }, close() {} } });
   assert.equal(focused, false);
   assert.deepEqual(state.opened, ["https://sure.example/insights"]);
+});
+
+function fetchEvent(request) {
+  let responded = false;
+  return {
+    event: { request: { url: "https://sure.example/plan/importar", ...request }, respondWith: () => { responded = true; } },
+    responded: () => responded,
+  };
+}
+
+test("page loads go through the worker so offline shows the offline page", () => {
+  const state = worker();
+  const { event, responded } = fetchEvent({ mode: "navigate", method: "GET" });
+  state.handlers.get("fetch")(event);
+  assert.equal(responded(), true);
+});
+
+test("form posts are left to the browser so a file upload keeps its body", () => {
+  const state = worker();
+  const { event, responded } = fetchEvent({ mode: "navigate", method: "POST" });
+  state.handlers.get("fetch")(event);
+  assert.equal(responded(), false);
 });

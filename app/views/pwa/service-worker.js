@@ -35,8 +35,10 @@ self.addEventListener('activate', (event) => {
 
 // Fetch event - serve offline page when network fails
 self.addEventListener('fetch', (event) => {
-  // Handle navigation requests (page loads)
-  if (event.request.mode === 'navigate') {
+  // Handle page loads only. Form posts go straight to the network: re-sending
+  // one through fetch(event.request) loses a multipart body in Safari, so the
+  // upload and its CSRF token never reach the server.
+  if (event.request.mode === 'navigate' && event.request.method === 'GET') {
     event.respondWith(
       fetch(event.request).catch((error) => {
         // Only show offline page for network errors
