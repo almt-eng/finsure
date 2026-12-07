@@ -7,7 +7,7 @@ class Folego::InterpretSpreadsheetJob < ApplicationJob
 
     import.update!(status: "processing", error: nil)
     grid = import.grid.presence || import.file.open { |file| Folego::SpreadsheetReader.call(file, filename: import.filename) }
-    proposal = Folego::SpreadsheetInterpreter.new(family: import.family, grid: grid).call
+    proposal = Folego::SpreadsheetInterpreter.new(family: import.family, user: import.user, grid: grid).call
     import.update!(grid: grid, proposal: proposal, status: "review")
   rescue Folego::SpreadsheetReader::Error, Folego::SpreadsheetInterpreter::Error => e
     import.fail!(e.message)

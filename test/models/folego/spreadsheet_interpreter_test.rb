@@ -1,28 +1,32 @@
 require "test_helper"
 
 class Folego::SpreadsheetInterpreterTest < ActiveSupport::TestCase
+  ai_capsule!
+
   setup do
+    use_ai_routes(extract_pdf: %w[openai/gpt-4.1-mini])
     @family = families(:empty)
+    @user = users(:empty)
     @grid = [
       [ "Categoria", "Descrição", "11", "12" ],
       [ "Empréstimos", "Acordo Sicoob 14x", "1000", "1000" ],
       [ "RESUMO", "TOTAL", "1000", "1000" ]
     ]
-    @llm = mock("llm")
-    @llm.stubs(:default_model).returns("claude-test")
-    Provider::Registry.stubs(:preferred_llm_provider).returns(@llm)
   end
 
-  test "normalizes the items the AI proposes" do
-    stub_items([
-      { row: 1, name: "Acordo Sicoob 14x", kind: "installment", amount: 1000, first_month: "2026-06", last_month: "2027-07", monthly_interest_rate: nil },
-      { row: 2, name: "TOTAL", kind: "ignore" },
-      { row: 9, name: "", kind: "bill", amount: "-5", question: "O que é esta linha?" },
-      { row: 10, name: "Coisa", kind: "weird" }
-    ])
+  test "sends the grid with its row numbers and the current month, and normalizes the items" do
+    requests = stub_ai(:extract_pdf, returns: { items: [
+      item(row: 1, name: "Acordo Sicoob 14x", kind: "installment", amount: 1000, first_month: "2026-06", last_month: "2027-07"),
+      item(row: 2, name: "TOTAL", kind: "ignore"),
+      item(row: 9, name: "", kind: "bill", amount: -5, question: "O que é esta linha?")
+    ] })
 
-    proposal = Folego::SpreadsheetInterpreter.new(family: @family, grid: @grid, current_month: Date.new(2026, 11, 1)).call
+    proposal = interpreter(current_month: Date.new(2026, 11, 1)).call
     items = proposal["items"]
+
+    request = requests.sole
+    assert_match "The current month is 2026-11", request.instructions
+    assert_match "1\tEmpréstimos\tAcordo Sicoob 14x\t1000\t1000", request.input
 
     assert_equal 3, items.size
     sicoob = items.first
@@ -36,20 +40,16 @@ class Folego::SpreadsheetInterpreterTest < ActiveSupport::TestCase
     assert_equal "O que é esta linha?", items.third["question"]
   end
 
-  test "fails clearly when the AI does not call the tool" do
-    reply = Provider::LlmConcept::ChatResponse.new(id: "1", model: "m", messages: [], function_requests: [])
-    @llm.stubs(:chat_response).returns(Provider::Response.new(success?: true, data: reply, error: nil))
+  test "fails clearly when the AI finds no items" do
+    stub_ai(:extract_pdf, returns: { items: [] })
 
-    assert_raises(Folego::SpreadsheetInterpreter::Error) do
-      Folego::SpreadsheetInterpreter.new(family: @family, grid: @grid).call
-    end
+    error = assert_raises(Folego::SpreadsheetInterpreter::Error) { interpreter.call }
+    assert_equal "A IA não encontrou itens na planilha.", error.message
   end
 
   test "the job stores the proposal and moves the import to review" do
-    stub_items([ { row: 1, name: "Acordo Sicoob", kind: "installment", amount: 1000, installments_total: 14 } ])
-    import = @family.folego_spreadsheet_imports.new(filename: "plano.csv")
-    import.file.attach(io: StringIO.new("Descrição;11\nAcordo Sicoob;1000\n"), filename: "plano.csv", content_type: "text/csv")
-    import.save!
+    stub_ai(:extract_pdf, returns: { items: [ item(row: 1, name: "Acordo Sicoob", kind: "installment", amount: 1000, installments_total: 14) ] })
+    import = build_import("Descrição;11\nAcordo Sicoob;1000\n")
 
     Folego::InterpretSpreadsheetJob.perform_now(import)
 
@@ -59,24 +59,30 @@ class Folego::SpreadsheetInterpreterTest < ActiveSupport::TestCase
     assert_equal [ "Descrição", "11" ], import.grid.first
   end
 
-  test "the job marks the import failed with a readable message" do
-    @llm.stubs(:chat_response).returns(Provider::Response.new(success?: false, data: nil, error: StandardError.new("timeout")))
-    import = @family.folego_spreadsheet_imports.new(filename: "plano.csv")
-    import.file.attach(io: StringIO.new("Descrição;11\nX;1\n"), filename: "plano.csv", content_type: "text/csv")
-    import.save!
+  test "the job marks the import failed with a readable message when the AI fails" do
+    stub_ai(:extract_pdf, raises: Ai::Error::Timeout.new("timeout"))
+    import = build_import("Descrição;11\nX;1\n")
 
     Folego::InterpretSpreadsheetJob.perform_now(import)
 
     assert import.reload.failed?
-    assert_includes import.error, "timeout"
+    assert_equal "A IA não conseguiu ler a planilha. Tente de novo em instantes.", import.error
   end
 
   private
-    def stub_items(items)
-      request = Provider::LlmConcept::ChatFunctionRequest.new(
-        id: "f1", call_id: "c1", function_name: "propose_items", function_args: { items: items }.to_json
-      )
-      reply = Provider::LlmConcept::ChatResponse.new(id: "1", model: "m", messages: [], function_requests: [ request ])
-      @llm.stubs(:chat_response).returns(Provider::Response.new(success?: true, data: reply, error: nil))
+    def interpreter(current_month: Date.current.beginning_of_month)
+      Folego::SpreadsheetInterpreter.new(family: @family, user: @user, grid: @grid, current_month:)
+    end
+
+    def build_import(csv)
+      import = @family.folego_spreadsheet_imports.new(user: @user, filename: "plano.csv")
+      import.file.attach(io: StringIO.new(csv), filename: "plano.csv", content_type: "text/csv")
+      import.save!
+      import
+    end
+
+    def item(**attributes)
+      { row: 0, name: "", kind: "ignore", group: nil, category_name: nil, amount: nil, first_month: nil, last_month: nil,
+        installments_total: nil, monthly_interest_rate: nil, months: [], is_income: false, question: nil, confidence: 0.9 }.merge(attributes)
     end
 end
