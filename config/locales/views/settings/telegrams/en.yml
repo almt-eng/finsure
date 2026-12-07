@@ -1,0 +1,49 @@
+---
+en:
+  settings:
+    telegrams:
+      show:
+        page_title: Telegram
+        not_configured_title: The Telegram bot isn't set up yet
+        not_configured: Set TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET on the web and worker services, then register the webhook below.
+        link_title: Your Telegram
+        link_subtitle: Log expenses and ask the assistant from a Telegram chat. Each Telegram account is linked to one person here.
+        linked_chat: Linked chat
+        linked_since: Linked %{time} ago
+        unlink: Unlink
+        unlink_confirm: Unlink this Telegram chat? The bot will stop answering it until you link again.
+        not_linked: Generate a one-time code, then open it in Telegram to link your chat.
+        generate: Generate link
+        open_telegram: Open in Telegram
+        or_send_code: Or send this message to the bot yourself
+        send_code: Send this message to the bot
+        copy: Copy
+        copied: Copied
+        code_expires: The code works once and expires in %{minutes} minutes.
+        preferences_title: Bot preferences
+        preferences_subtitle: When to remind you, and which account new expenses go to.
+        reminder_time: Daily reminder if nothing was logged
+        reminder_off: "Off"
+        default_account: Account for new expenses
+        default_account_auto: Automatic (named in the message, or the last one used)
+        usage_title: How to use it
+        usage_subtitle: Write the way you'd write a note to yourself.
+        tips:
+          expense: "\"gastei 52,90 no mercado\" or \"uber 23\" logs an expense for today; add \"ontem\" or a date like 03/12 for another day."
+          receipt: Send a photo of a receipt and it's read and logged the same way.
+          question: Ask anything, like "how much can I still spend this month?", and the assistant answers in the chat.
+          today: "/hoje shows today's spending."
+          month: "/mes shows the month so far and what's left in the budget."
+          reminder: "/lembrete 21:00 sets the daily reminder; /lembrete off turns it off."
+        webhook_title: Webhook
+        webhook_subtitle: Telegram sends every message to this address. Register it once after setting the variables, and again if the domain changes.
+        no_app_domain: Set APP_DOMAIN to register the webhook
+        register_webhook: Register webhook
+      update:
+        saved: Telegram preferences saved
+      destroy:
+        unlinked: Telegram chat unlinked
+      register_webhook:
+        registered: Webhook registered at %{url}
+        register_failed: "Couldn't register the webhook: %{error}"
+        admin_only: Only an admin can register the webhook

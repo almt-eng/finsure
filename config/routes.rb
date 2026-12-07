@@ -438,6 +438,10 @@ Rails.application.routes.draw do
       delete "tokens/:token_id", to: "mcp#revoke", as: :revoke_token
     end
     resource :ai_prompts, only: %i[show update]
+    resource :telegram, only: %i[show update destroy] do
+      post :link
+      post :register_webhook
+    end
     resource :classifier, only: %i[show update] do
       patch :rule
       post :add_rule
@@ -1091,6 +1095,7 @@ Rails.application.routes.draw do
     post "plaid_eu"
     post "stripe"
   end
+  post "webhooks/telegram", to: "telegram_webhooks#create", as: :telegram_webhook
 
   get "redis-configuration-error", to: "pages#redis_configuration_error"
 

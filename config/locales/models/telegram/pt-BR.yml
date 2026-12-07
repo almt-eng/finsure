@@ -1,0 +1,60 @@
+---
+pt-BR:
+  telegram:
+    chat_title: "Telegram: %{text}"
+    not_linked: Este chat ainda não está vinculado. No Fôlego, abra Configurações → Telegram, toque em "Gerar link" e abra o link aqui.
+    start_without_token: Oi! Para começar, abra Configurações → Telegram no Fôlego, toque em "Gerar link" e abra o link aqui.
+    invalid_token: Esse código não vale mais. Gere um novo em Configurações → Telegram.
+    chat_taken: Este chat já está vinculado a outra pessoa. Use /desvincular nele antes de vincular de novo.
+    linked: "Pronto, %{name}! Este chat está vinculado ao seu Fôlego."
+    unlinked: Chat desvinculado. Para usar de novo, gere um link em Configurações → Telegram.
+    preview_off: O bot do Telegram é um recurso em prévia. Ative "Recursos em prévia" em Configurações → Preferências.
+    assistant_off: Para fazer perguntas, ative o assistente de IA no Fôlego primeiro. Gastos você já pode anotar, tipo "mercado 52,90".
+    assistant_failed: Não consegui responder agora. Tente de novo em instantes.
+    unsupported: Por enquanto eu entendo texto e fotos de comprovantes.
+    help: |-
+      <b>Como usar</b>
+      • Anote um gasto: "gastei 52,90 no mercado" ou "uber 23"
+      • Outro dia: "ontem farmácia 18,50" ou "03/12 padaria 9"
+      • Uma entrada: "recebi 3.200 salário"
+      • Mande a foto de um comprovante
+      • Pergunte: "quanto ainda posso gastar este mês?"
+
+      /hoje · gastos de hoje
+      /mes · o mês até agora
+      /lembrete 21:00 · lembrete diário (/lembrete off desliga)
+      /desvincular · desvincula este chat
+    receipt:
+      reading: 📸 Lendo o comprovante…
+      unreadable: Não consegui ler esse comprovante. Tente uma foto mais nítida ou digite, tipo "mercado 52,90".
+      ai_unavailable: A leitura de comprovantes precisa da IA configurada no Fôlego. Digite o gasto, tipo "mercado 52,90".
+    reminder:
+      set: "⏰ Combinado: lembro você às %{time} se nada for anotado no dia."
+      "off": Lembrete diário desligado.
+      usage: "Use /lembrete 21:00 (horas cheias ou meias, das 06:00 às 23:30) ou /lembrete off."
+      nudge: 👋 Hoje ainda não tem nenhum gasto anotado. Gastou algo? É só me mandar, tipo "mercado 52,90".
+    expense:
+      logged: "✅ Anotado:"
+      confirmed: "✔️ Confirmado:"
+      undone: "↩️ Desfeito:"
+      no_category: Sem categoria
+      default_name:
+        expense: Despesa
+        income: Receita
+      no_account: Não achei uma conta sua para lançar. Crie uma conta no Fôlego primeiro.
+      failed: Não consegui salvar isso. Tente de novo ou anote pelo app.
+      gone: Essa transação não existe mais.
+      confirmed_toast: Confirmado
+      undone_toast: Desfeito
+      category_set: "Categoria: %{category}"
+    buttons:
+      confirm: ✅ Ok
+      category: 🏷️ Categoria
+      undo: ↩️ Desfazer
+      back: ← Voltar
+    summary:
+      today_title: Hoje
+      today_empty: Nada anotado hoje ainda.
+      spent: "Gasto:"
+      month_title: "Desde %{start}"
+      budget_left: "Ainda dá para gastar <b>%{amount}</b> no orçamento do mês."
