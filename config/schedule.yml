@@ -144,3 +144,10 @@ backfill_account_logos:
   active_job: true
   queue: "scheduled"
   description: "Fetches icons for accounts with an institution domain and no logo"
+
+telegram_reminders:
+  cron: "*/30 * * * *" # every half hour; each user's reminder fires once a day at their chosen time
+  class: "Telegram::ReminderJob"
+  active_job: true
+  queue: "scheduled"
+  description: "Sends the Telegram bot's daily reminder to users who haven't logged anything today"

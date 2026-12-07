@@ -5,6 +5,7 @@ import { Controller } from "@hotwired/stimulus";
 // in frames of their own, such as the transactions bulk-edit drawer, and
 // listing frame ids would miss the next one.
 const COVERED = "dialog:modal, turbo-frame[busy]";
+const NO_NOTES_KEY = "releaseHighlightNoNotesTag";
 
 // "What's new" release highlight.
 //
@@ -30,6 +31,7 @@ export default class extends Controller {
 
   connect() {
     if (this.shownTag() === this.tagValue) return;
+    if (this.knownWithoutNotes()) return;
 
     this.handleFirstInteraction = this.handleFirstInteraction.bind(this);
     window.addEventListener("pointerdown", this.handleFirstInteraction, {
@@ -139,6 +141,10 @@ export default class extends Controller {
         signal: this.fetchAbort.signal,
       });
 
+      if (response.status === 204) {
+        this.rememberWithoutNotes();
+        return null;
+      }
       if (!response.ok) return null;
 
       const html = await response.text();
@@ -148,6 +154,25 @@ export default class extends Controller {
         console.error("[Release Highlight] Failed to load notes:", error);
       }
       return null;
+    }
+  }
+
+  // A 204 means this release has no notes to show. Remember it for the
+  // browser session so every later page skips the round trip; a new session
+  // (or a new release tag) asks again. Network errors are not remembered.
+  knownWithoutNotes() {
+    try {
+      return sessionStorage.getItem(NO_NOTES_KEY) === this.tagValue;
+    } catch {
+      return false;
+    }
+  }
+
+  rememberWithoutNotes() {
+    try {
+      sessionStorage.setItem(NO_NOTES_KEY, this.tagValue);
+    } catch {
+      // Storage unavailable (private mode): fall back to asking each page.
     }
   }
 

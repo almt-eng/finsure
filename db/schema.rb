@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_005000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -2965,6 +2965,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_005000) do
     t.index ["family_id", "name"], name: "index_tags_on_family_id_and_name", unique: true
   end
 
+  create_table "telegram_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "assistant_chat_id"
+    t.bigint "chat_id"
+    t.datetime "created_at", null: false
+    t.uuid "default_account_id"
+    t.date "last_reminded_on"
+    t.datetime "link_token_expires_at"
+    t.string "link_token_digest"
+    t.datetime "linked_at"
+    t.string "reminder_time"
+    t.string "telegram_username"
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["assistant_chat_id"], name: "index_telegram_links_on_assistant_chat_id"
+    t.index ["chat_id"], name: "index_telegram_links_on_chat_id", unique: true
+    t.index ["default_account_id"], name: "index_telegram_links_on_default_account_id"
+    t.index ["link_token_digest"], name: "index_telegram_links_on_link_token_digest", unique: true
+    t.index ["user_id"], name: "index_telegram_links_on_user_id", unique: true
+  end
+
   create_table "tool_calls", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.jsonb "extra_content"
@@ -3546,6 +3566,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_005000) do
   add_foreign_key "syncs", "syncs", column: "parent_id"
   add_foreign_key "taggings", "tags"
   add_foreign_key "tags", "families"
+  add_foreign_key "telegram_links", "accounts", column: "default_account_id", on_delete: :nullify
+  add_foreign_key "telegram_links", "chats", column: "assistant_chat_id", on_delete: :nullify
+  add_foreign_key "telegram_links", "users", on_delete: :cascade
   add_foreign_key "tool_calls", "messages"
   add_foreign_key "trade_republic_accounts", "trade_republic_items"
   add_foreign_key "trade_republic_items", "families"
